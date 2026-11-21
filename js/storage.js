@@ -81,6 +81,8 @@ function defaultProgress(){
     reviewCapstoneStatus: {}, // block (5/10/15/20/25) -> 'available'|'done'
     capstoneRequeue: [],    // sentences marked "needs more work", resurfaced later
     notes: [],              // user's own study notes: {id, text, createdAt}[]
+    cards: [],              // flashcards you made (see cards.js)
+    notesMigrated: false,   // true once the old notes have been copied into cards
     streak: 0,
     lastCompletedDate: null,
     totalStamps: 0,
@@ -125,6 +127,8 @@ async function loadProgress(){
   } else if(!Array.isArray(PROGRESS.notes)){
     PROGRESS.notes = [];
   }
+  if(!Array.isArray(PROGRESS.cards)) PROGRESS.cards = [];
+  migrateNotesToCards(PROGRESS, Date.now());
 }
 
 let SAVE_STATUS = 'ok'; // 'ok' | 'retrying' | 'fallback'
@@ -228,6 +232,8 @@ function importBackup(file){
       const parsed = JSON.parse(e.target.result);
       if(typeof parsed !== 'object' || parsed===null) throw new Error('Invalid file');
       PROGRESS = Object.assign(defaultProgress(), parsed);
+      if(!Array.isArray(PROGRESS.cards)) PROGRESS.cards = [];
+      migrateNotesToCards(PROGRESS, Date.now());
       await saveProgress();
       render();
       alert('Progress restored from backup.');
