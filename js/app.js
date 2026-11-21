@@ -91,6 +91,8 @@ function setTab(tab){
   });
   quizState = null;
   capstoneState = null;
+  cardStudy = null;
+  cardEditId = null;
   if(tab !== 'reading') stopReadingAudio();
   render();
 }
@@ -108,7 +110,7 @@ function render(){
   else if(activeTab==='textbook') renderTextbook();
   else if(activeTab==='reading') renderReading();
   else if(activeTab==='history') renderHistory();
-  else if(activeTab==='notes') renderNotes();
+  else if(activeTab==='flashcards') renderFlashcards();
 }
 
 function renderToday(){
@@ -157,7 +159,7 @@ function renderToday(){
       <p class="hero-sub">Follow your curiosity through sounds, words, and small discoveries. Take your time; the journey is yours.</p>
       <div class="hero-actions">
         <button class="primary" id="heroStartBtn">${allDone ? 'Practise a little more' : answeredCount>0 ? 'Continue my session' : 'Begin a session'}</button>
-        <button class="ghost" id="heroNotesBtn">Open my notes</button>
+        <button class="ghost" id="heroNotesBtn">Open my flashcards</button>
       </div>
     </section>
 
@@ -216,7 +218,7 @@ function renderToday(){
     const target = document.getElementById('startQuizBtn') || document.getElementById('practiceBtn');
     if(target) target.click();
   });
-  document.getElementById('heroNotesBtn').addEventListener('click', ()=> setTab('notes'));
+  document.getElementById('heroNotesBtn').addEventListener('click', ()=> setTab('flashcards'));
 
   const startBtn = document.getElementById('startQuizBtn');
   if(startBtn) startBtn.addEventListener('click', ()=>{
@@ -1149,95 +1151,263 @@ function renderHistory(){
 }
 
 /* ============================================================
-   MY NOTES — each saved note is its own bar/card, stored in
-   PROGRESS.notes (an array) so it syncs/backs up alongside quiz
-   progress. A search box filters the list by text.
+   MY FLASHCARDS — cards you make yourself (front = English prompt,
+   back = Japanese answer), stored in PROGRESS.cards so they sync and
+   back up alongside quiz progress. Manage them here, or study a round:
+   type your answer, flip, then grade yourself.
    ============================================================ */
-let notesSearchQuery = '';
+let cardSearchQuery = '';
+let cardEditId = null;   // id of the card row being edited
+let cardStudy = null;    // null | {seq, idx, answered:{[id]:knew}, typed, flipped}
 
-function formatNoteDate(ts){
-  const d = new Date(ts);
-  return d.toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'})
-    + ' · ' + d.toLocaleTimeString(undefined, {hour:'numeric', minute:'2-digit'});
+function renderFlashcards(){
+  if(cardStudy) renderCardStudy();
+  else renderCardManager();
 }
 
-function renderNotesList(){
-  const listEl = document.getElementById('notesList');
-  if(!listEl) return;
-  const q = notesSearchQuery.trim().toLowerCase();
-  const all = PROGRESS.notes || [];
-  const filtered = q ? all.filter(n => n.text.toLowerCase().includes(q)) : all;
-  const sorted = filtered.slice().sort((a,b)=> b.createdAt - a.createdAt);
+function cardReadyCount(){
+  return PROGRESS.cards.filter(cardIsComplete).length;
+}
 
-  if(all.length===0){
-    listEl.innerHTML = `<p class="muted">No notes yet &mdash; write your first one above.</p>`;
-  } else if(sorted.length===0){
-    listEl.innerHTML = `<p class="muted">No notes match &ldquo;${escapeHtml(notesSearchQuery)}&rdquo;.</p>`;
+function startCardStudy(){
+  const seq = buildCardRound(PROGRESS.cards);
+  if(seq.length === 0) return;
+  cardStudy = { seq, idx: 0, answered: {}, typed: '', flipped: false };
+  renderCardStudy();
+}
+
+function renderCardList(){
+  const listEl = document.getElementById('cardList');
+  const studyEl = document.getElementById('cardStudyArea');
+  if(!listEl || !studyEl) return;
+
+  const ready = cardReadyCount();
+  studyEl.innerHTML = ready > 0
+    ? `<button class="primary" id="cardStudyBtn">Study ${ready} card${ready===1?'':'s'}</button>`
+    : `<button class="primary" id="cardStudyBtn" disabled>Add a card with both sides to start studying</button>`;
+  document.getElementById('cardStudyBtn').addEventListener('click', startCardStudy);
+
+  const all = PROGRESS.cards;
+  const shown = sortCardsForList(searchCards(all, cardSearchQuery));
+
+  if(all.length === 0){
+    listEl.innerHTML = `<p class="muted">No cards yet &mdash; add your first one above.</p>`;
+  } else if(shown.length === 0){
+    listEl.innerHTML = `<p class="muted">No cards match &ldquo;${escapeHtml(cardSearchQuery)}&rdquo;.</p>`;
   } else {
-    listEl.innerHTML = sorted.map(n => `
-      <div class="card note-card"><div class="card-inner">
-        <div class="note-card-header">
-          <span class="note-card-date">${formatNoteDate(n.createdAt)}</span>
-          <button class="linklike-delete" data-id="${n.id}">Delete</button>
+    listEl.innerHTML = shown.map(c => {
+      if(c.id === cardEditId){
+        return `
+      <div class="card fc-row"><div class="card-inner">
+        <input type="text" class="fc-input" data-edit="front" placeholder="Front (English)" value="${escapeHtml(c.front)}">
+        <input type="text" class="fc-input" data-edit="back" placeholder="Back (Japanese)" value="${escapeHtml(c.back)}">
+        <div class="fc-actions">
+          <button class="primary" data-act="save" data-id="${c.id}">Save</button>
+          <button class="ghost" data-act="cancel" data-id="${c.id}">Cancel</button>
         </div>
-        <div class="note-card-text">${escapeHtml(n.text)}</div>
-      </div></div>
-    `).join('');
+      </div></div>`;
+      }
+      const tag = !c.front.trim() ? 'Needs a front' : !c.back.trim() ? 'Needs a back' : '';
+      return `
+      <div class="card fc-row"><div class="card-inner">
+        <div class="fc-sides">
+          <div class="fc-side-front">${c.front.trim() ? escapeHtml(c.front) : '&mdash;'}</div>
+          <div class="fc-side-back">${c.back.trim() ? escapeHtml(c.back) : '&mdash;'}</div>
+        </div>
+        ${tag ? `<span class="fc-tag">${tag}</span>` : ''}
+        <div class="fc-actions">
+          <button class="ghost" data-act="edit" data-id="${c.id}">Edit</button>
+          <button class="linklike-delete" data-act="delete" data-id="${c.id}">Delete</button>
+        </div>
+      </div></div>`;
+    }).join('');
   }
 
-  listEl.querySelectorAll('.linklike-delete').forEach(btn=>{
+  listEl.querySelectorAll('button[data-act]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
-      PROGRESS.notes = (PROGRESS.notes || []).filter(n => n.id !== btn.dataset.id);
-      saveProgress();
-      renderNotesList();
+      const id = btn.dataset.id;
+      const act = btn.dataset.act;
+      if(act === 'edit'){
+        cardEditId = id;
+        renderCardList();
+      } else if(act === 'cancel'){
+        cardEditId = null;
+        renderCardList();
+      } else if(act === 'save'){
+        const card = PROGRESS.cards.find(c => c.id === id);
+        if(!card) return;
+        card.front = listEl.querySelector('[data-edit="front"]').value.trim();
+        card.back = listEl.querySelector('[data-edit="back"]').value.trim();
+        card.updatedAt = Date.now();
+        cardEditId = null;
+        saveProgress();
+        renderCardList();
+      } else if(act === 'delete'){
+        if(!confirm('Delete this card?')) return;
+        PROGRESS.cards = PROGRESS.cards.filter(c => c.id !== id);
+        if(cardEditId === id) cardEditId = null;
+        saveProgress();
+        renderCardList();
+      }
     });
   });
 }
 
-function renderNotes(){
+function renderCardManager(){
   main.innerHTML = `
     <div class="card"><div class="card-inner">
-      <div class="section-title">My Notes</div>
-      <p class="muted">Write mnemonics, grammar you want to remember, or questions to look up later. Each saved note becomes its own entry below.</p>
-      <input type="text" id="notesSearch" placeholder="Search notes…" value="${escapeHtml(notesSearchQuery)}" style="width:100%; font-family:'Zen Kaku Gothic New',sans-serif; font-size:15px; border:1.5px solid var(--ink); background:var(--paper); padding:10px 12px; margin-top:14px;">
+      <div class="section-title">My Flashcards</div>
+      <p class="muted">Make cards with an English front and a Japanese back, then study a round: type your answer, flip, and say whether you knew it.</p>
+      <div id="cardStudyArea" style="margin-top:14px;"></div>
+      <input type="text" id="cardSearch" class="fc-input" placeholder="Search cards…" value="${escapeHtml(cardSearchQuery)}" style="margin-top:14px;">
     </div></div>
 
     <div class="card"><div class="card-inner">
-      <div class="section-title" style="font-size:17px;">New Note</div>
-      <textarea id="notesArea" class="notes-textarea" placeholder="Write a note…"></textarea>
-      <div class="notes-savebar">
-        <span class="notes-savestatus" id="notesSaveStatus"></span>
-        <button class="primary" id="notesSaveBtn">Save Now</button>
+      <div class="section-title" style="font-size:17px;">Add a card</div>
+      <input type="text" id="cardFront" class="fc-input" placeholder="Front (English)">
+      <input type="text" id="cardBack" class="fc-input" placeholder="Back (Japanese)">
+      <div class="fc-savebar">
+        <span class="fc-savestatus" id="cardAddStatus"></span>
+        <button class="primary" id="cardAddBtn">Save card</button>
       </div>
     </div></div>
 
-    <div id="notesList"></div>
+    <div id="cardList"></div>
   `;
 
-  renderNotesList();
+  renderCardList();
 
-  const area = document.getElementById('notesArea');
-  const statusEl = document.getElementById('notesSaveStatus');
-  const saveBtn = document.getElementById('notesSaveBtn');
-  const searchEl = document.getElementById('notesSearch');
+  const frontEl = document.getElementById('cardFront');
+  const backEl = document.getElementById('cardBack');
+  const statusEl = document.getElementById('cardAddStatus');
+  let warnedKey = null;   // the front/back pair the duplicate warning was already shown for
 
-  function saveNewNote(){
-    const text = area.value.trim();
-    if(!text) return;
-    if(!PROGRESS.notes) PROGRESS.notes = [];
-    PROGRESS.notes.push({ id: String(Date.now()) + Math.random().toString(36).slice(2,7), text, createdAt: Date.now() });
-    area.value = '';
+  function saveNewCard(){
+    const front = frontEl.value.trim();
+    const back = backEl.value.trim();
+    if(!front && !back){
+      statusEl.textContent = 'Write at least one side first';
+      return;
+    }
+    const key = front + '\u0000' + back;
+    const dup = back ? findDuplicateCard(PROGRESS.cards, back) : null;
+    if(dup && warnedKey !== key){
+      warnedKey = key;
+      statusEl.textContent = `You already have a card for ${dup.back}. Press Save card again to add it anyway.`;
+      return;
+    }
+    PROGRESS.cards.push(newCard(front, back, Date.now()));
+    warnedKey = null;
+    frontEl.value = '';
+    backEl.value = '';
     statusEl.textContent = 'Saved';
     saveProgress();
-    renderNotesList();
+    renderCardList();
+    frontEl.focus();
     setTimeout(()=>{ if(statusEl.textContent==='Saved') statusEl.textContent = ''; }, 1500);
   }
 
-  saveBtn.addEventListener('click', saveNewNote);
+  document.getElementById('cardAddBtn').addEventListener('click', saveNewCard);
+  [frontEl, backEl].forEach(el => el.addEventListener('input', ()=>{
+    warnedKey = null;
+    statusEl.textContent = '';
+  }));
+  document.getElementById('cardSearch').addEventListener('input', (e)=>{
+    cardSearchQuery = e.target.value;
+    renderCardList();
+  });
+}
 
-  searchEl.addEventListener('input', ()=>{
-    notesSearchQuery = searchEl.value;
-    renderNotesList();
+function renderCardStudy(){
+  const s = cardStudy;
+  if(s.idx >= s.seq.length){
+    renderCardStudyDone();
+    return;
+  }
+  const card = PROGRESS.cards.find(c => c.id === s.seq[s.idx]);
+  if(!card){   // card vanished (e.g. deleted by a sync); skip it
+    s.idx += 1;
+    renderCardStudy();
+    return;
+  }
+
+  const header = `<p class="muted fc-progress">Card ${s.idx + 1} of ${s.seq.length}</p>`;
+  if(!s.flipped){
+    main.innerHTML = `
+      <div class="card"><div class="card-inner">
+        ${header}
+        <div class="fc-face">${escapeHtml(card.front)}</div>
+        <input type="text" id="cardTyped" class="typed-input" placeholder="Type the Japanese…" value="${escapeHtml(s.typed)}" autocomplete="off">
+        <div class="done-actions">
+          <button class="primary" id="cardFlipBtn">Flip</button>
+        </div>
+      </div></div>
+    `;
+    const typedEl = document.getElementById('cardTyped');
+    typedEl.addEventListener('input', ()=>{ s.typed = typedEl.value; });
+    typedEl.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') document.getElementById('cardFlipBtn').click(); });
+    document.getElementById('cardFlipBtn').addEventListener('click', ()=>{
+      s.typed = typedEl.value;
+      s.flipped = true;
+      renderCardStudy();
+    });
+    typedEl.focus();
+    return;
+  }
+
+  const typedText = s.typed.trim();
+  main.innerHTML = `
+    <div class="card"><div class="card-inner">
+      ${header}
+      <div class="fc-face fc-face-back">
+        <div class="fc-face-front-small">${escapeHtml(card.front)}</div>
+        ${escapeHtml(card.back)}
+      </div>
+      <p class="muted">${typedText ? `You typed: ${escapeHtml(typedText)}` : "You didn't type anything"}</p>
+      <div class="fc-grade">
+        <button class="primary" id="cardKnewBtn">✓ I knew it</button>
+        <button class="ghost" id="cardMissedBtn">✗ Missed it</button>
+      </div>
+    </div></div>
+  `;
+  function grade(knew){
+    const id = card.id;
+    if(!(id in s.answered)){   // only the first answer of a card in this round counts
+      s.answered[id] = knew;
+      recordCardResult(card, knew, Date.now());
+      saveProgress();
+    }
+    if(!knew) s.seq = withRetry(s.seq, s.idx, id);
+    s.idx += 1;
+    s.typed = '';
+    s.flipped = false;
+    renderCardStudy();
+  }
+  document.getElementById('cardKnewBtn').addEventListener('click', ()=> grade(true));
+  document.getElementById('cardMissedBtn').addEventListener('click', ()=> grade(false));
+}
+
+function renderCardStudyDone(){
+  const ids = Object.keys(cardStudy.answered);
+  const knewCount = ids.filter(id => cardStudy.answered[id]).length;
+  const missed = ids.filter(id => !cardStudy.answered[id])
+    .map(id => PROGRESS.cards.find(c => c.id === id)).filter(Boolean);
+  main.innerHTML = `
+    <div class="card"><div class="card-inner">
+      <div class="section-title">Round complete</div>
+      <p class="done-score">${knewCount} known &middot; ${missed.length} missed</p>
+      ${missed.length ? `<div class="section-title" style="font-size:16px; margin-top:18px;">Missed</div><ul class="missed-list">${missed.map(c =>
+        `<li><div class="missed-prompt">${escapeHtml(c.front)}</div><div class="missed-answer">${escapeHtml(c.back)}</div></li>`).join('')}</ul>` : '<p class="muted">No misses this round.</p>'}
+      <div class="done-actions">
+        <button class="ghost" id="cardAgainBtn">Study again</button>
+        <button class="primary" id="cardBackBtn">Back to cards</button>
+      </div>
+    </div></div>
+  `;
+  document.getElementById('cardAgainBtn').addEventListener('click', startCardStudy);
+  document.getElementById('cardBackBtn').addEventListener('click', ()=>{
+    cardStudy = null;
+    renderFlashcards();
   });
 }
 
