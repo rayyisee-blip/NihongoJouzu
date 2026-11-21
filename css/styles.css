@@ -741,3 +741,55 @@
   .hist-mode{margin-left:6px; font-family:var(--font-label); font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); white-space:nowrap;}
   .hist-answer{font-size:17px; font-weight:700; overflow-wrap:anywhere;}
   .hist-yours{font-size:13px; color:var(--vermillion); overflow-wrap:anywhere;}
+
+  /* ---------- Highlight-to-save (answer areas) ---------- */
+  .qs-float{
+    position:absolute;
+    z-index:50;
+    font-family:var(--font-display);
+    font-size:15px;
+    font-weight:700;
+    background:var(--indigo);
+    color:var(--surface);
+    border:1px solid var(--indigo);
+    border-radius:var(--radius);
+    padding:7px 12px;
+    cursor:pointer;
+    box-shadow:0 2px 8px rgba(31,42,29,.25);
+    white-space:nowrap;
+  }
+  .qs-link{
+    display:block;
+    margin-top:12px;
+    font-family:var(--font-label);
+    font-size:13px;
+    letter-spacing:.04em;
+    color:var(--indigo);
+    background:none;
+    border:none;
+    padding:4px 0;
+    cursor:pointer;
+    text-decoration:underline;
+  }
+  .qs-form{
+    margin-top:14px;
+    padding:12px 14px 14px;
+    background:var(--surface);
+    border:1px solid var(--edge);
+    border-left:3px solid var(--indigo);
+  }
+  .qs-field{display:block; margin-bottom:6px;}
+  .qs-label{
+    display:block;
+    font-family:var(--font-label);
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  .qs-field .fc-input{margin-top:4px;}
+  .qs-warn{min-height:0; font-size:13px; color:var(--vermillion); margin-top:6px;}
+  .qs-warn:empty{display:none;}
+  .qs-actions{display:flex; gap:10px; margin-top:12px;}
+  .qs-actions button{flex:0 0 auto;}
+  .qs-saved{margin-top:14px; font-family:var(--font-label); font-size:14px; font-weight:700; color:var(--success);}

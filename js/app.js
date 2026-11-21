@@ -448,6 +448,7 @@ function pickSentenceChoice(qid, q, opt){
         ${why.map(t=>`<p class="verdict-line">${escapeHtml(t)}</p>`).join('')}
       </div>`;
   }
+  markQuickSave(area, qid);
   showNextBar(qid);
 }
 
@@ -523,6 +524,7 @@ function lockChoices(q, pickedIdx){
     else if(i===pickedIdx) btn.classList.add('incorrect');
   });
   document.getElementById('feedbackArea').innerHTML = `<div class="feedback-note">${q.note}</div>`;
+  markQuickSave(document.getElementById('feedbackArea'), q.qid);
   showNextBar(q.qid);
 }
 
@@ -594,6 +596,8 @@ function renderCapstone(){
         <button class="ghost" id="tryAgainBtn">Try again</button>
       </div>
     `;
+    markQuickSave(document.getElementById('capAnswerArea'),
+      'cap-' + capstoneState.mode + '-' + (capstoneState.lessonNum || 0) + '-' + pos);
     document.getElementById('capActionArea').innerHTML = '';
     document.getElementById('gotItBtn').addEventListener('click', ()=> gradeCapstone(true));
     document.getElementById('retryBtn').addEventListener('click', ()=> gradeCapstone(false));
@@ -1534,6 +1538,7 @@ async function bootProgress(){
   await loadProgress();
   render();
   renderAuthBar();
+  initQuickSave();
   main.dataset.loaded = 'true';
 }
 
