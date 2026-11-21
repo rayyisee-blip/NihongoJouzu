@@ -68,3 +68,9 @@ test('duplicates match with or without the reading', ()=>{
   assert.equal(app.run("findDuplicateCard(cs,' 手紙 ').front"),'letter');
   assert.equal(app.run("findDuplicateCard(cs,'手紙',cs[0].id)"),null);
 });
+test('cleanSelection tidies what the learner dragged across', ()=>{
+  const app=loadApp();
+  assert.equal(app.run("cleanSelection('  手紙（てがみ）\\n を ')"),'手紙（てがみ） を');
+  assert.equal(app.run("cleanSelection(' \\n\\t ')"),'');
+  assert.equal(app.run("cleanSelection('あ'.repeat(200)).length"),120);
+});

@@ -78,3 +78,11 @@ function findDuplicateCard(cards, back, exceptId){
   const key = normalizeBack(back);
   return cards.find(c => c.id !== exceptId && normalizeBack(c.back) === key) || null;
 }
+
+/* Highlight-to-save: tidy a passage the learner dragged across before it
+   pre-fills a card's Japanese side. */
+const QUICKSAVE_MAX = 120;
+
+function cleanSelection(text){
+  return String(text).replace(/\s+/g, ' ').trim().slice(0, QUICKSAVE_MAX);
+}
