@@ -32,3 +32,49 @@ function migrateNotesToCards(progress, now){
 function cardIsComplete(card){
   return card.front.trim() !== '' && card.back.trim() !== '';
 }
+
+/* Scheduling: same Leitner curve as the quiz boxes, but the state lives on
+   the card itself rather than in PROGRESS.seen. */
+const CARD_ROUND_SIZE = 10;
+
+function cardWeight(card){
+  return card.count === 0 ? 6 : Math.max(1, 6 - card.box);
+}
+
+function recordCardResult(card, knew, now){
+  card.count += 1;
+  if(knew){
+    card.correct += 1;
+    card.box = Math.min(5, card.box + 1);
+  } else {
+    card.box = 1;
+  }
+  card.lastReviewed = now;
+}
+
+function buildCardRound(cards, size = CARD_ROUND_SIZE){
+  const ready = cards.filter(cardIsComplete);
+  return weightedSample(ready, cardWeight, size).map(c => c.id);
+}
+
+function searchCards(cards, query){
+  const q = String(query).trim().toLowerCase();
+  if(!q) return cards.slice();
+  return cards.filter(c => c.front.toLowerCase().includes(q) || c.back.toLowerCase().includes(q));
+}
+
+function sortCardsForList(cards){
+  return cards.slice().sort((a, b) => {
+    const ai = cardIsComplete(a) ? 1 : 0, bi = cardIsComplete(b) ? 1 : 0;
+    return ai - bi || b.createdAt - a.createdAt;
+  });
+}
+
+function normalizeBack(text){
+  return String(text).replace(CHECK_KANJI_READING_RE, '$1').trim();
+}
+
+function findDuplicateCard(cards, back, exceptId){
+  const key = normalizeBack(back);
+  return cards.find(c => c.id !== exceptId && normalizeBack(c.back) === key) || null;
+}

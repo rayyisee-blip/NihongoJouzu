@@ -34,3 +34,37 @@ test('cardIsComplete needs both sides', ()=>{
   assert.equal(app.run(`cardIsComplete(newCard('','駅',1))`),false);
   assert.equal(app.run(`cardIsComplete(newCard('station','駅',1))`),true);
 });
+test('a missed card drops to box 1 and weighs more than a known one', ()=>{
+  const app=loadApp();
+  app.run(`var a=newCard('eat','食べる',1), b=newCard('drink','飲む',1);
+           recordCardResult(a,true,2); recordCardResult(a,true,3); recordCardResult(b,false,2);`);
+  assert.equal(app.run('a.box'),3); assert.equal(app.run('b.box'),1);
+  assert.ok(app.run('cardWeight(b) > cardWeight(a)'));
+  assert.equal(app.run('cardWeight(newCard("x","y",1))'),6);
+});
+test('buildCardRound skips incomplete cards and caps the size', ()=>{
+  const app=loadApp();
+  app.run(`var cs=[newCard('','駅',1)]; for(let i=0;i<15;i++) cs.push(newCard('w'+i,'語'+i,1));`);
+  const ids=j(app,'buildCardRound(cs)');
+  assert.equal(ids.length,10);
+  assert.ok(!ids.includes(app.run('cs[0].id')));
+  assert.deepEqual(j(app,"buildCardRound([newCard('','駅',1)])"),[]);
+});
+test('search matches either side, case-insensitively', ()=>{
+  const app=loadApp();
+  app.run(`var cs=[newCard('Station','駅',1), newCard('letter','手紙（てがみ）',2)];`);
+  assert.deepEqual(j(app,"searchCards(cs,'station').map(c=>c.back)"),['駅']);
+  assert.deepEqual(j(app,"searchCards(cs,'てがみ').map(c=>c.front)"),['letter']);
+  assert.equal(app.run("searchCards(cs,'').length"),2);
+});
+test('incomplete cards sort to the top, then newest first', ()=>{
+  const app=loadApp();
+  app.run(`var cs=[newCard('a','A',1), newCard('','B',2), newCard('c','C',3)];`);
+  assert.deepEqual(j(app,'sortCardsForList(cs).map(c=>c.back)'),['B','C','A']);
+});
+test('duplicates match with or without the reading', ()=>{
+  const app=loadApp();
+  app.run(`var cs=[newCard('letter','手紙（てがみ）',1)];`);
+  assert.equal(app.run("findDuplicateCard(cs,' 手紙 ').front"),'letter');
+  assert.equal(app.run("findDuplicateCard(cs,'手紙',cs[0].id)"),null);
+});
