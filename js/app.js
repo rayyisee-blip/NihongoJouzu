@@ -1345,7 +1345,10 @@ function renderCardStudy(){
     `;
     const typedEl = document.getElementById('cardTyped');
     typedEl.addEventListener('input', ()=>{ s.typed = typedEl.value; });
-    typedEl.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') document.getElementById('cardFlipBtn').click(); });
+    // Enter also confirms an IME conversion; Safari/iOS reports that as keyCode 229 with isComposing false.
+    typedEl.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) document.getElementById('cardFlipBtn').click();
+    });
     document.getElementById('cardFlipBtn').addEventListener('click', ()=>{
       s.typed = typedEl.value;
       s.flipped = true;
