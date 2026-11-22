@@ -94,6 +94,7 @@ function setTab(tab){
   cardStudy = null;
   cardEditId = null;
   if(tab !== 'reading') stopReadingAudio();
+  if(tab !== 'travel') stopTravelAudio();
   render();
 }
 document.querySelectorAll('nav.tabs button').forEach(b=>{
@@ -109,6 +110,7 @@ function render(){
   else if(activeTab==='conjugate') renderConjugate();
   else if(activeTab==='textbook') renderTextbook();
   else if(activeTab==='reading') renderReading();
+  else if(activeTab==='travel') renderTravel();
   else if(activeTab==='history') renderHistory();
   else if(activeTab==='flashcards') renderFlashcards();
 }
