@@ -20,10 +20,23 @@ function newCard(front, back, now, source){
   return card;
 }
 
+/* Notes used to be a single freeform string; turn any old value into the
+   {id, text, createdAt}[] shape. Used when loading and when restoring a backup. */
+function normalizeNotes(progress, now){
+  if(typeof progress.notes === 'string'){
+    progress.notes = progress.notes.trim()
+      ? [{ id: String(now), text: progress.notes, createdAt: now }]
+      : [];
+  } else if(!Array.isArray(progress.notes)){
+    progress.notes = [];
+  }
+}
+
 function migrateNotesToCards(progress, now){
   if(progress.notesMigrated) return 0;
   if(!Array.isArray(progress.cards)) progress.cards = [];
-  const notes = Array.isArray(progress.notes) ? progress.notes : [];
+  if(!Array.isArray(progress.notes)) normalizeNotes(progress, now);
+  const notes = progress.notes.filter(n => n && typeof n.text === 'string');
   notes.forEach(note => progress.cards.push(newCard('', note.text, note.createdAt || now)));
   progress.notesMigrated = true;
   return notes.length;

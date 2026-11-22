@@ -118,15 +118,7 @@ async function loadProgress(){
   if(!PROGRESS.capstoneRequeue) PROGRESS.capstoneRequeue = [];
   if(!PROGRESS.dailyLog) PROGRESS.dailyLog = {};
   if(!Array.isArray(PROGRESS.history)) PROGRESS.history = [];
-  // Notes used to be a single freeform string; migrate any old save into
-  // the new one-entry-per-note-bar array format so nothing is lost.
-  if(typeof PROGRESS.notes === 'string'){
-    PROGRESS.notes = PROGRESS.notes.trim()
-      ? [{ id: String(Date.now()), text: PROGRESS.notes, createdAt: Date.now() }]
-      : [];
-  } else if(!Array.isArray(PROGRESS.notes)){
-    PROGRESS.notes = [];
-  }
+  normalizeNotes(PROGRESS, Date.now());
   if(!Array.isArray(PROGRESS.cards)) PROGRESS.cards = [];
   migrateNotesToCards(PROGRESS, Date.now());
 }
@@ -232,6 +224,7 @@ function importBackup(file){
       const parsed = JSON.parse(e.target.result);
       if(typeof parsed !== 'object' || parsed===null) throw new Error('Invalid file');
       PROGRESS = Object.assign(defaultProgress(), parsed);
+      normalizeNotes(PROGRESS, Date.now());
       if(!Array.isArray(PROGRESS.cards)) PROGRESS.cards = [];
       migrateNotesToCards(PROGRESS, Date.now());
       await saveProgress();

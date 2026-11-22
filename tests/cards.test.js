@@ -74,3 +74,37 @@ test('cleanSelection tidies what the learner dragged across', ()=>{
   assert.equal(app.run("cleanSelection(' \\n\\t ')"),'');
   assert.equal(app.run("cleanSelection('あ'.repeat(200)).length"),120);
 });
+
+test('normalizeNotes turns a legacy string into one note and migration copies it', ()=>{
+  const app=loadApp();
+  app.run(`PROGRESS.notes='old text'`);
+  app.run(`normalizeNotes(PROGRESS, 1); migrateNotesToCards(PROGRESS, 1)`);
+  assert.equal(j(app,'PROGRESS.cards')[0].back,'old text');
+  assert.equal(j(app,'PROGRESS.notes')[0].text,'old text');
+});
+test('migrateNotesToCards itself handles a legacy string notes value', ()=>{
+  const app=loadApp();
+  app.run(`PROGRESS.notes='old text'`);
+  assert.equal(app.run(`migrateNotesToCards(PROGRESS, 1)`),1);
+  assert.equal(j(app,'PROGRESS.cards')[0].back,'old text');
+  assert.equal(j(app,'PROGRESS.notesMigrated'),true);
+});
+test('a whitespace-only legacy notes string gives no cards', ()=>{
+  const app=loadApp();
+  app.run(`PROGRESS.notes='  \\n '`);
+  app.run(`normalizeNotes(PROGRESS, 1); migrateNotesToCards(PROGRESS, 1)`);
+  assert.deepEqual(j(app,'PROGRESS.cards'),[]);
+  assert.deepEqual(j(app,'PROGRESS.notes'),[]);
+});
+test('normalizeNotes replaces non-array, non-string notes with an empty list', ()=>{
+  const app=loadApp();
+  app.run(`PROGRESS.notes=42; normalizeNotes(PROGRESS, 1)`);
+  assert.deepEqual(j(app,'PROGRESS.notes'),[]);
+});
+test('malformed notes are skipped without throwing', ()=>{
+  const app=loadApp();
+  app.run(`PROGRESS.notes=[null,{id:'x'},{id:'y',text:'駅',createdAt:1}]`);
+  assert.equal(app.run(`migrateNotesToCards(PROGRESS, 2)`),1);
+  const cards=j(app,'PROGRESS.cards');
+  assert.equal(cards.length,1); assert.equal(cards[0].back,'駅');
+});
