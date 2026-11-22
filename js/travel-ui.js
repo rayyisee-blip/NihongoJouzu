@@ -254,9 +254,10 @@ function renderTravelEnd(){
   const missed = ids.filter(id => !r.answers[id]).map(travelItem).filter(Boolean);
   const missedHtml = missed.map(item => {
     const answer = item.choices[item.a];
+    const tag = item.unverified ? ' <span class="travel-tag" lang="en">unverified</span>' : '';
     const head = travelIsListening(item)
-      ? `<div class="missed-prompt" lang="ja">${escapeHtml(item.jp || '')}</div>`
-      : `<div class="missed-prompt">${escapeHtml(item.prompt)}</div>`;
+      ? `<div class="missed-prompt" lang="ja">${escapeHtml(item.jp || '')}${tag}</div>`
+      : `<div class="missed-prompt">${escapeHtml(item.prompt)}${tag}</div>`;
     return `<li>${head}
       <div class="missed-answer"${travelChoiceLang(item)}>${escapeHtml(answer)}</div>
       ${answer !== item.en ? `<div class="travel-en">${escapeHtml(item.en)}</div>` : ''}</li>`;
