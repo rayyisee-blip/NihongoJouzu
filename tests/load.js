@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const FILES = ['lessons-data.js', 'reference-data.js', 'storage.js', 'verbs-data.js', 'conjugation.js', 'answer-check.js', 'session.js', 'conj-reference.js', 'history.js', 'cards.js', 'travel-data.js'];
+const FILES = ['lessons-data.js', 'reference-data.js', 'storage.js', 'verbs-data.js', 'conjugation.js', 'answer-check.js', 'session.js', 'conj-reference.js', 'history.js', 'cards.js', 'travel-data.js', 'travel.js'];
 
 function loadApp() {
   const ctx = { window: {}, console, setTimeout, Math, Date };

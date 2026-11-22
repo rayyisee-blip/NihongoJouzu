@@ -83,6 +83,7 @@ function defaultProgress(){
     notes: [],              // user's own study notes: {id, text, createdAt}[]
     cards: [],              // flashcards you made (see cards.js)
     notesMigrated: false,   // true once the old notes have been copied into cards
+    travelPrefs: {situations:['eat'], levels:[5,4]}, // travel phrases: what a round draws from
     streak: 0,
     lastCompletedDate: null,
     totalStamps: 0,
@@ -115,6 +116,7 @@ async function loadProgress(){
   PROGRESS = loaded || defaultProgress();
   if(!PROGRESS.capstoneStatus[1]) PROGRESS.capstoneStatus[1] = 'locked';
   if(!PROGRESS.reviewCapstoneStatus) PROGRESS.reviewCapstoneStatus = {};
+  if(!PROGRESS.travelPrefs) PROGRESS.travelPrefs = {situations:['eat'], levels:[5,4]};
   if(!PROGRESS.capstoneRequeue) PROGRESS.capstoneRequeue = [];
   if(!PROGRESS.dailyLog) PROGRESS.dailyLog = {};
   if(!Array.isArray(PROGRESS.history)) PROGRESS.history = [];
