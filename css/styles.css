@@ -155,13 +155,16 @@
 
   /* ---------- Tabs (pill nav) ---------- */
   nav.tabs{
-    display:flex;
+    display:grid;
+    grid-template-columns:repeat(5, auto);
+    justify-content:start;
     gap:4px;
     margin:14px 0 26px;
-    overflow-x:auto;
-    scrollbar-width:none;
   }
-  nav.tabs::-webkit-scrollbar{display:none;}
+  @media (max-width:560px){
+    nav.tabs{grid-template-columns:repeat(3, auto);}
+    nav.tabs button{font-size:14px; padding:7px 10px;}
+  }
   nav.tabs button{
     font-family:var(--font-display);
     font-size:16px;
