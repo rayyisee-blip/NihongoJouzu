@@ -162,5 +162,21 @@ const TRAVEL_ITEMS = [
  en:"All-you-can-drink has a two-hour limit. Last orders are thirty minutes before the end.",
  choices:["All-you-can-drink lasts two hours, with last orders thirty minutes before the end.","All-you-can-drink costs 2,000 yen, and the bar closes in thirty minutes.","Drinks are two for one for the next thirty minutes.","You can stay two hours, but food must be ordered within thirty minutes."],a:0,
  note:"飲（の）み放題（ほうだい） = all-you-can-drink, a fixed-price izakaya plan; 〜時間制（じかんせい） = \"with a ~-hour limit\"; ラストオーダー = last orders. でございます is the most formal です, and となっております is a formal \"is\", both typical when staff explain a plan's rules.",
- audio:'audio/travel/eat-025.mp3'}
+ audio:'audio/travel/eat-025.mp3'},
+{id:'eat-026',sit:'eat',level:4,type:'say',
+ prompt:"You've finished eating and want to ask the server for the bill.",
+ en:"Excuse me, the bill, please.",
+ choices:["すみません、お会計（かいけい）お願（ねが）いします。","すみません、お水（みず）お願（ねが）いします。","すみません、注文（ちゅうもん）お願（ねが）いします。","すみません、メニューお願（ねが）いします。"],a:0,
+ note:"お会計（かいけい） = the bill. Say すみません、お会計（かいけい）お願（ねが）いします to a server when you're ready to pay. At many places you pay at the till by the door (レジ) instead: take the bill slip (伝票（でんぴょう）) from your table to it."},
+{id:'eat-027',sit:'eat',level:3,type:'reply',
+ jp:"ご予約（よやく）はされていますか。",
+ en:"Do you have a reservation?",
+ choices:["いいえ、予約（よやく）していません。","いいえ、持（も）ち帰（かえ）りで。","はい、カウンターで大丈夫（だいじょうぶ）です。","カードでお願（ねが）いします。"],a:0,
+ note:"ご予約（よやく） = reservation; されていますか = honorific \"have you made?\". Asked at the door as you arrive. いいえ、予約（よやく）していません = \"No, I haven't booked\"; if you have, give the name it's under: はい、スミスで予約（よやく）しています.",
+ audio:'audio/travel/eat-027.mp3'},
+{id:'eat-028',sit:'eat',level:4,type:'say',
+ prompt:"You arrive at a restaurant without a booking and want to check whether they can still seat you.",
+ en:"I haven't booked. Is that all right?",
+ choices:["予約（よやく）していないんですが、大丈夫（だいじょうぶ）ですか。","予約（よやく）しているスミスです。","予約（よやく）をキャンセルしたいんですが。","予約（よやく）の時間（じかん）に遅（おく）れそうなんですが。"],a:0,
+ note:"予約（よやく）していない = \"haven't booked\"; 〜んですが、大丈夫（だいじょうぶ）ですか softly asks whether it's OK. Say it at the door of a popular place; staff may answer 大丈夫（だいじょうぶ）ですよ, or ただいま満席（まんせき）です if they're full."}
 ];
