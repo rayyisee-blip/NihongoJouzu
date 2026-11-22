@@ -20,3 +20,15 @@ test('every item is well formed', ()=>{
     if('unverified' in it) assert.equal(typeof it.unverified,'boolean', it.id);
   }
 });
+test('coverage across situations, levels and types', ()=>{
+  assert.ok(items.length>=150 && items.length<=210, 'total '+items.length);
+  for(const s of sits){
+    const own=items.filter(i=>i.sit===s);
+    assert.ok(own.length>=20, s+' has '+own.length);
+    for(const t of ['meaning','reply','say']) assert.ok(own.some(i=>i.type===t), s+' lacks '+t);
+  }
+  const lowShare=items.filter(i=>i.level>=3).length/items.length;
+  assert.ok(lowShare>=0.6, 'N5–N3 share '+lowShare);
+  assert.ok(items.some(i=>i.level===1), 'has N1 items');
+  assert.ok(items.filter(i=>i.unverified).length <= items.length*0.15, 'too many unverified');
+});
