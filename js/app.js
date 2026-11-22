@@ -523,7 +523,7 @@ function lockChoices(q, pickedIdx){
     if(i===q.a) btn.classList.add('correct');
     else if(i===pickedIdx) btn.classList.add('incorrect');
   });
-  document.getElementById('feedbackArea').innerHTML = `<div class="feedback-note">${q.note}</div>`;
+  document.getElementById('feedbackArea').innerHTML = `<div class="feedback-note"><div class="verdict-model" lang="ja">${escapeHtml(q.choices[q.a])}</div>${q.note}</div>`;
   markQuickSave(document.getElementById('feedbackArea'), q.qid);
   showNextBar(q.qid);
 }
@@ -1204,7 +1204,7 @@ function renderCardList(){
         return `
       <div class="card fc-row"><div class="card-inner">
         <input type="text" class="fc-input" data-edit="front" placeholder="Front (English)" value="${escapeHtml(c.front)}">
-        <input type="text" class="fc-input" data-edit="back" placeholder="Back (Japanese)" value="${escapeHtml(c.back)}">
+        <textarea class="fc-input" data-edit="back" rows="3" lang="ja" placeholder="Back (Japanese)">${escapeHtml(c.back)}</textarea>
         <div class="fc-actions">
           <button class="primary" data-act="save" data-id="${c.id}">Save</button>
           <button class="ghost" data-act="cancel" data-id="${c.id}">Cancel</button>
@@ -1216,7 +1216,7 @@ function renderCardList(){
       <div class="card fc-row"><div class="card-inner">
         <div class="fc-sides">
           <div class="fc-side-front">${c.front.trim() ? escapeHtml(c.front) : '&mdash;'}</div>
-          <div class="fc-side-back">${c.back.trim() ? escapeHtml(c.back) : '&mdash;'}</div>
+          <div class="fc-side-back" lang="ja">${c.back.trim() ? escapeHtml(c.back) : '&mdash;'}</div>
         </div>
         ${tag ? `<span class="fc-tag">${tag}</span>` : ''}
         <div class="fc-actions">
@@ -1269,7 +1269,7 @@ function renderCardManager(){
     <div class="card"><div class="card-inner">
       <div class="section-title" style="font-size:17px;">Add a card</div>
       <input type="text" id="cardFront" class="fc-input" placeholder="Front (English)">
-      <input type="text" id="cardBack" class="fc-input" placeholder="Back (Japanese)">
+      <textarea id="cardBack" class="fc-input" rows="3" lang="ja" placeholder="Back (Japanese)"></textarea>
       <div class="fc-savebar">
         <span class="fc-savestatus" id="cardAddStatus"></span>
         <button class="primary" id="cardAddBtn">Save card</button>
@@ -1341,7 +1341,7 @@ function renderCardStudy(){
       <div class="card"><div class="card-inner">
         ${header}
         <div class="fc-face">${escapeHtml(card.front)}</div>
-        <input type="text" id="cardTyped" class="typed-input" placeholder="Type the Japanese…" value="${escapeHtml(s.typed)}" autocomplete="off">
+        <input type="text" id="cardTyped" class="typed-input" lang="ja" placeholder="Type the Japanese…" value="${escapeHtml(s.typed)}" autocomplete="off">
         <div class="done-actions">
           <button class="primary" id="cardFlipBtn">Flip</button>
         </div>
@@ -1368,7 +1368,7 @@ function renderCardStudy(){
       ${header}
       <div class="fc-face fc-face-back">
         <div class="fc-face-front-small">${escapeHtml(card.front)}</div>
-        ${escapeHtml(card.back)}
+        <div class="fc-face-back-text" lang="ja">${escapeHtml(card.back)}</div>
       </div>
       <p class="muted">${typedText ? `You typed: ${escapeHtml(typedText)}` : "You didn't type anything"}</p>
       <div class="fc-grade">
@@ -1404,7 +1404,7 @@ function renderCardStudyDone(){
       <div class="section-title">Round complete</div>
       <p class="done-score">${knewCount} known &middot; ${missed.length} missed</p>
       ${missed.length ? `<div class="section-title" style="font-size:16px; margin-top:18px;">Missed</div><ul class="missed-list">${missed.map(c =>
-        `<li><div class="missed-prompt">${escapeHtml(c.front)}</div><div class="missed-answer">${escapeHtml(c.back)}</div></li>`).join('')}</ul>` : '<p class="muted">No misses this round.</p>'}
+        `<li><div class="missed-prompt">${escapeHtml(c.front)}</div><div class="missed-answer" lang="ja">${escapeHtml(c.back)}</div></li>`).join('')}</ul>` : '<p class="muted">No misses this round.</p>'}
       <div class="done-actions">
         <button class="ghost" id="cardAgainBtn">Study again</button>
         <button class="primary" id="cardBackBtn">Back to cards</button>

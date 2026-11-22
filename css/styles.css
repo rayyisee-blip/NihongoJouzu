@@ -348,7 +348,7 @@
   .missed-list{list-style:none; padding:0; margin:8px 0 0;}
   .missed-list li{padding:10px 0; border-bottom:1px solid var(--line);}
   .missed-prompt{font-size:14px; color:var(--ink-soft);}
-  .missed-answer{font-size:17px; font-weight:700;}
+  .missed-answer{font-size:17px; font-weight:700; white-space:pre-wrap;}
   .done-actions{display:flex; flex-direction:column; gap:10px; margin-top:20px;}
 
   /* ---------- Lessons list ---------- */
@@ -434,7 +434,7 @@
   .fc-row{margin-bottom:14px; padding:18px 20px;}
   .fc-sides{display:flex; flex-direction:column; gap:4px;}
   .fc-side-front{font-size:15px; color:var(--ink-soft); word-break:break-word;}
-  .fc-side-back{font-size:20px; font-weight:700; word-break:break-word;}
+  .fc-side-back{font-size:20px; font-weight:700; word-break:break-word; white-space:pre-wrap;}
   .fc-tag{
     display:inline-block;
     margin-top:8px;
@@ -462,7 +462,7 @@
     word-break:break-word;
   }
   .fc-face-back{font-size:30px;}
-  .fc-face-front-small{font-size:14px; font-weight:400; color:var(--ink-soft); margin-bottom:8px;}
+  .fc-face-back-text{white-space:pre-wrap;}  .fc-face-front-small{font-size:14px; font-weight:400; color:var(--ink-soft); margin-bottom:8px;}
   .fc-grade{display:flex; gap:10px; margin-top:16px;}
   .fc-grade button{flex:1;}
   .linklike-delete{
