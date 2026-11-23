@@ -32,3 +32,8 @@ test('coverage across situations, levels and types', ()=>{
   assert.ok(items.some(i=>i.level===1), 'has N1 items');
   assert.ok(items.filter(i=>i.unverified).length <= items.length*0.15, 'too many unverified');
 });
+const fs=require('fs'), path=require('path');
+test('every listening item has its recorded audio file', ()=>{
+  for(const it of items.filter(i=>i.audio))
+    assert.ok(fs.existsSync(path.join(__dirname,'..',it.audio)), 'missing '+it.audio);
+});

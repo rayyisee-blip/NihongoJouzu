@@ -261,7 +261,7 @@ test('coverage across situations, levels and types', ()=>{
 
 ### Task 7: Record the audio
 
-> **Status (2026-11-22): deferred.** Tasks 1–6 are shipped. No clips are recorded yet (`node tools/list-travel-audio.js` reports 123 missing). Until they are, listening items fall back to "Audio unavailable" and show the Japanese when Play is pressed, so every question is still answerable. Do not add the Step 4 existence test until the clips exist, or the suite goes red.
+> **Status (2026-11-23): done.** All 123 clips are recorded (Alice, `eleven_v3`, one take each, about 2,400 credits) and saved in `audio/travel/`. The Step 4 existence test is in `tests/travel-data.test.js`. Any new listening item needs its clip recorded before the suite passes again; `node tools/list-travel-audio.js` lists what is missing.
 
 **Files:**
 - Create: `tools/list-travel-audio.js` (node script: loads the app with `tests/load.js` and prints `id<TAB>jp` for every `meaning`/`reply` item whose `audio` file is missing, plus a final count)
