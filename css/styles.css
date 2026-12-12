@@ -305,6 +305,11 @@
     line-height:1.5;
   }
   .choices{display:flex; flex-direction:column; gap:10px;}
+  /* Quiz screens keep the phone's portrait shape on wide screens: every
+     question card starts with a .qmeta line, so a narrow centred column. */
+  @media (min-width:561px){
+    .card:has(> .card-inner > .qmeta){max-width:480px; margin-left:auto; margin-right:auto;}
+  }
   .choice{
     text-align:left;
     font-family:var(--font-body);
