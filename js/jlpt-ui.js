@@ -36,12 +36,14 @@ function renderOrderQuestion(qid, q){
     <div class="card"><div class="card-inner">
       <div class="qmeta">${quizMetaLine(q)}</div>
       <p class="qprompt">${q.prompt}</p>
-      <div class="order-sentence" lang="ja" id="orderSentence"></div>
-      <div class="order-pieces" id="orderPieces"></div>
-      <p class="muted order-meaning"><button class="linklike" id="orderMeaningBtn">Show the meaning</button></p>
-      <div class="done-actions" style="justify-content:flex-start;"><button class="primary" id="orderCheckBtn" disabled>Check</button></div>
-      <div id="feedbackArea"></div>
-      ${nextBarHtml()}
+      <div class="q-answer">
+        <div class="order-sentence" lang="ja" id="orderSentence"></div>
+        <div class="order-pieces" id="orderPieces"></div>
+        <p class="muted order-meaning"><button class="linklike" id="orderMeaningBtn">Show the meaning</button></p>
+        <div class="done-actions" style="justify-content:flex-start;"><button class="primary" id="orderCheckBtn" disabled>Check</button></div>
+        <div id="feedbackArea"></div>
+        ${nextBarHtml()}
+      </div>
     </div></div>`;
 
   const sentence = document.getElementById('orderSentence');

@@ -314,9 +314,11 @@ function renderQuizQuestion(){
     <div class="card"><div class="card-inner">
       <div class="qmeta">${quizMetaLine(q)}</div>
       <p class="qprompt">${q.prompt}</p>
-      <div class="choices" id="choicesWrap"></div>
-      <div id="feedbackArea"></div>
-      ${nextBarHtml()}
+      <div class="q-answer">
+        <div class="choices" id="choicesWrap"></div>
+        <div id="feedbackArea"></div>
+        ${nextBarHtml()}
+      </div>
     </div></div>
   `;
   const wrap = document.getElementById('choicesWrap');
@@ -411,9 +413,11 @@ function renderSentenceChoiceQuestion(qid, q){
       <div class="qmeta">${quizMetaLine(q)}</div>
       <p class="qprompt">${escapeHtml(q.promptEn)}</p>
       ${promptHtml}
-      <div class="choices" id="choicesWrap"></div>
-      <div id="feedbackArea"></div>
-      ${nextBarHtml()}
+      <div class="q-answer">
+        <div class="choices" id="choicesWrap"></div>
+        <div id="feedbackArea"></div>
+        ${nextBarHtml()}
+      </div>
     </div></div>
   `;
   const wrap = document.getElementById('choicesWrap');
@@ -595,11 +599,13 @@ function renderCapstone(){
     <div class="card"><div class="card-inner">
       <div class="qmeta">${heading} &middot; ${capstoneState.idx+1} of ${order.length}${isRetry ? ' &middot; Try again' : ''}</div>
       <p class="en-sentence">&ldquo;${sentence.en}&rdquo;</p>
-      <textarea id="capInput" placeholder="Type your Japanese translation here..."></textarea>
-      <div style="margin-top:14px;" id="capActionArea">
-        <button class="primary" id="revealBtn">Show Model Answer</button>
+      <div class="q-answer">
+        <textarea id="capInput" placeholder="Type your Japanese translation here..."></textarea>
+        <div style="margin-top:14px;" id="capActionArea">
+          <button class="primary" id="revealBtn">Show Model Answer</button>
+        </div>
+        <div id="capAnswerArea"></div>
       </div>
-      <div id="capAnswerArea"></div>
     </div></div>
   `;
 

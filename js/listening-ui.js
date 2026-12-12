@@ -101,9 +101,11 @@ function renderListeningQuestion(qid, q){
         <span class="muted listen-rate">${listenRate() === 1 ? 'Exam speed' : 'Slower'} &middot; <button class="linklike" id="listenRateBtn">${listenRate() === 1 ? 'slow down' : 'exam speed'}</button></span>
       </div>
       ${jaVoices().length || item.audio ? '' : `<p class="muted listen-warn">No Japanese voice found on this device yet. If you hear nothing, add a Japanese voice in your system's speech settings.</p>`}
-      <div class="choices" id="choicesWrap"></div>
-      <div id="feedbackArea"></div>
-      ${nextBarHtml()}
+      <div class="q-answer">
+        <div class="choices" id="choicesWrap"></div>
+        <div id="feedbackArea"></div>
+        ${nextBarHtml()}
+      </div>
     </div></div>`;
   const wrap = document.getElementById('choicesWrap');
   q.choices.forEach((text, i)=>{

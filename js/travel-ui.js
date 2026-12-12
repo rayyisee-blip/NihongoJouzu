@@ -169,11 +169,13 @@ function renderTravelQuestion(){
     <div class="card"><div class="card-inner">
       <div class="qmeta">${meta}</div>
       ${promptHtml}
-      <div class="choices" id="travelChoices"></div>
-      <div id="travelFeedback"></div>
-      <div class="nextbar" id="travelNextBar" style="display:none;">
-        <button class="ghost" id="travelTryAgainBtn">Try again</button>
-        <button class="primary" id="travelNextBtn">Next &rarr;</button>
+      <div class="q-answer">
+        <div class="choices" id="travelChoices"></div>
+        <div id="travelFeedback"></div>
+        <div class="nextbar" id="travelNextBar" style="display:none;">
+          <button class="ghost" id="travelTryAgainBtn">Try again</button>
+          <button class="primary" id="travelNextBtn">Next &rarr;</button>
+        </div>
       </div>
     </div></div>
   `;

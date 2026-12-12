@@ -8,10 +8,12 @@ function renderReadingQuestion(qid, q){
       <div class="qmeta">${quizMetaLine(q)}</div>
       <div class="muted rq-title">${escapeHtml(q.src.title)}</div>
       ${readingDocHtml(q.src)}
-      <p class="qprompt rq-question" lang="ja">${q.prompt}</p>
-      <div class="choices" id="choicesWrap"></div>
-      <div id="feedbackArea"></div>
-      ${nextBarHtml()}
+      <div class="q-answer">
+        <p class="qprompt rq-question" lang="ja">${q.prompt}</p>
+        <div class="choices" id="choicesWrap"></div>
+        <div id="feedbackArea"></div>
+        ${nextBarHtml()}
+      </div>
     </div></div>`;
   const wrap = document.getElementById('choicesWrap');
   q.choices.forEach((text, i)=>{

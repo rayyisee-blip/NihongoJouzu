@@ -37,6 +37,7 @@
     -webkit-font-smoothing:antialiased;
   }
   .wrap{max-width:760px;margin:0 auto;padding:0 20px 88px;}
+  @media (min-width:960px){ .wrap{max-width:1180px; padding:0 32px 88px;} }
 
   /* ---------- Header (brand mark + wordmark, streak on the right) ---------- */
   header{
@@ -305,10 +306,19 @@
     line-height:1.5;
   }
   .choices{display:flex; flex-direction:column; gap:10px;}
-  /* Quiz screens keep the phone's portrait shape on wide screens: every
-     question card starts with a .qmeta line, so a narrow centred column. */
-  @media (min-width:561px){
-    .card:has(> .card-inner > .qmeta){max-width:480px; margin-left:auto; margin-right:auto;}
+  /* Landscape on wide screens: quiz cards put the question on the left and
+     the answer side (.q-answer: choices, feedback, Next) on the right. The
+     last row is 1fr so the tall answer column doesn't stretch the left rows. */
+  @media (min-width:960px){
+    .card-inner:has(> .q-answer){
+      display:grid;
+      grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      grid-template-rows:repeat(8, auto) 1fr;
+      column-gap:44px;
+      align-items:start;
+    }
+    .card-inner:has(> .q-answer) > *{grid-column:1;}
+    .card-inner:has(> .q-answer) > .q-answer{grid-column:2; grid-row:1 / -1;}
   }
   .choice{
     text-align:left;
