@@ -3,6 +3,7 @@
 const SESSION_SIZE = 10;
 const SESSION_TYPED = 4;
 const SESSION_CONJ_MAX = 3;
+const SESSION_JLPT = 2;   // exam-format items: 並べ替え, 表記, 文脈規定, 言い換え, 文法形式
 
 // Multiple-choice IDs for one lesson: hand-written questions plus the
 // generated pool. Never includes conjugation or typed items.
@@ -10,7 +11,9 @@ function lessonQuestionIds(lessonNum){
   const l = LESSONS.find(x=>x.n===lessonNum);
   const staticIds = l.q.map((q,i)=> l.n+"-"+i);
   const genIds = (GENERATED_POOL_BY_LESSON[lessonNum]||[]).map(it=>it.qid);
-  return [...staticIds, ...genIds];
+  // Kanji reading (漢字読み) for the lesson's own words: see it without furigana, pick the reading.
+  const kanjiIds = typeof kanjiReadIdsForLesson === 'function' ? kanjiReadIdsForLesson(lessonNum) : [];
+  return [...staticIds, ...genIds, ...kanjiIds];
 }
 function allQuestionsUpTo(lessonNum){
   const out = [];
@@ -89,7 +92,7 @@ function sentenceChoices(qid, rand){
   const taken = new Set([q.model, ...picked.map(o => o.text)]);
   const pool = ids => ids.map(resolveTypedSentence).filter(o => !taken.has(o.model) && o.promptEn !== q.promptEn);
   let others = pool(typedSentenceIdsUpTo(q.lesson));
-  if(others.length < 3) others = pool(typedSentenceIdsUpTo(25));
+  if(others.length < 3) others = pool(typedSentenceIdsUpTo(LAST_LESSON));
   others.sort((a, b) => sentenceSimilarity(q.model, b.model) - sentenceSimilarity(q.model, a.model));
   shuffle(others.slice(0, 6), rand).forEach(o=>{
     if(picked.length < 3 && !taken.has(o.model)){
@@ -117,6 +120,7 @@ function withRetry(seq, idx, item, gap){
 function itemType(qid){
   if(qid.indexOf('type-') === 0) return 'typed';
   if(qid.indexOf('conjs-') === 0) return 'conj';
+  if(qid.indexOf('order-') === 0 || qid.indexOf('jlpt-') === 0 || qid.indexOf('kwrite-') === 0) return 'jlpt';
   return 'mc';
 }
 
@@ -125,10 +129,13 @@ function itemType(qid){
 // one), then repeatedly take from the largest remaining group that differs
 // from the previous pick.
 function interleaveByType(groups){
-  const rest = {typed:[...groups.typed], conj:[...groups.conj], mc:[...groups.mc]};
+  const rest = {};
+  Object.keys(groups).forEach(k => { rest[k] = [...groups[k]]; });
+  if(!rest.mc) rest.mc = [];
+  const left = () => Object.values(rest).reduce((n, g) => n + g.length, 0);
   const out = [];
   let last = null;
-  while(rest.typed.length + rest.conj.length + rest.mc.length > 0){
+  while(left() > 0){
     const types = Object.keys(rest).filter(t => rest[t].length > 0);
     const options = types.filter(t => t !== last);
     const choices = options.length ? options : types;
@@ -148,9 +155,15 @@ function buildSessionIds(lessonNum){
   const spare = SESSION_CONJ_MAX - conj.length;   // unused conjugation slots
   const typedCount = Math.min(typedPool.length, SESSION_TYPED + spare);
   const typed = weightedSample(typedPool, boxWeight, typedCount);
-  const mcCount = SESSION_SIZE - conj.length - typed.length;
+  // Exam formats: one particle question when the lessons so far have any,
+  // the rest from the other formats.
+  const partPool = typeof particleSessionPool === 'function' ? particleSessionPool(lessonNum) : [];
+  const jlptPool = typeof jlptSessionPool === 'function' ? jlptSessionPool(lessonNum) : [];
+  const jlpt = weightedSample(partPool, boxWeight, Math.min(1, partPool.length));
+  jlpt.push(...weightedSample(jlptPool, boxWeight, Math.min(SESSION_JLPT - jlpt.length, jlptPool.length)));
+  const mcCount = SESSION_SIZE - conj.length - typed.length - jlpt.length;
   const mc = weightedSample(mcPool, boxWeight, mcCount);
-  return interleaveByType({typed, conj, mc});
+  return interleaveByType({typed, conj, jlpt, mc});
 }
 
 // Today's set. Days saved before this format (no v:2) are rebuilt unless

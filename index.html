@@ -19,7 +19,7 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
-<link rel="stylesheet" href="css/styles.css?v=2">
+<link rel="stylesheet" href="css/styles.css?v=4">
 </head>
 <body>
 <div class="wrap">
@@ -33,16 +33,27 @@
 
   <div id="authBar"></div>
 
-  <nav class="tabs">
-    <button data-tab="today" class="active">Today</button>
-    <button data-tab="lessons">Lessons</button>
-    <button data-tab="grammar">Grammar</button>
-    <button data-tab="conjugate">Conjugate</button>
-    <button data-tab="textbook">N5 Textbook</button>
-    <button data-tab="reading">Reading</button>
-    <button data-tab="travel">Travel</button>
-    <button data-tab="history">History</button>
-    <button data-tab="flashcards">Flashcards</button>
+  <nav class="tabgroups" aria-label="Sections">
+    <button data-group="today" class="active">Today</button>
+    <button data-group="learn">Learn</button>
+    <button data-group="practice">Practice</button>
+    <button data-group="review">Review</button>
+    <button data-group="test">Test</button>
+  </nav>
+  <nav class="tabs" data-group="today">
+    <button data-tab="today" data-group="today" class="active">Today</button>
+    <button data-tab="lessons" data-group="learn">Lessons</button>
+    <button data-tab="textbook" data-group="learn">Textbook</button>
+    <button data-tab="grammar" data-group="learn">Grammar</button>
+    <button data-tab="kanji" data-group="learn">Kanji</button>
+    <button data-tab="vocab" data-group="learn">Vocabulary</button>
+    <button data-tab="conjugate" data-group="practice">Conjugate</button>
+    <button data-tab="listening" data-group="practice">Listening</button>
+    <button data-tab="reading" data-group="practice">Reading</button>
+    <button data-tab="travel" data-group="practice">Travel</button>
+    <button data-tab="flashcards" data-group="review">Flashcards</button>
+    <button data-tab="history" data-group="review">History</button>
+    <button data-tab="exam" data-group="test">Mock exam</button>
   </nav>
 
   <main id="main"></main>
@@ -71,6 +82,7 @@ window.addEventListener('error', function(ev){
 </script>
 <script src="js/lessons-data.js"></script>
 <script src="js/reference-data.js"></script>
+<script src="js/n4-lessons-data.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/verbs-data.js"></script>
 <script src="js/conjugation.js"></script>
@@ -83,6 +95,25 @@ window.addEventListener('error', function(ev){
 <script src="js/travel-data.js"></script>
 <script src="js/travel.js"></script>
 <script src="js/travel-ui.js"></script>
+<script src="js/kanji-data.js"></script>
+<script src="js/kanji.js"></script>
+<script src="js/vocab-data.js"></script>
+<script src="js/vocab.js"></script>
+<script src="js/listening-data.js"></script>
+<script src="js/listening.js"></script>
+<script src="js/jlpt-data.js"></script>
+<script src="js/jlpt.js"></script>
+<script src="js/reading-quiz-data.js"></script>
+<script src="js/reading-quiz.js"></script>
+<script src="js/exam.js"></script>
+<script src="js/questions.js"></script>
+<script src="js/ui-common.js"></script>
+<script src="js/kanji-ui.js"></script>
+<script src="js/vocab-ui.js"></script>
+<script src="js/listening-ui.js"></script>
+<script src="js/jlpt-ui.js"></script>
+<script src="js/reading-quiz-ui.js"></script>
+<script src="js/exam-ui.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

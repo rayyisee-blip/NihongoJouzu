@@ -45,6 +45,15 @@ function qsHideFloat(){
   if(qsFloatBtn) qsFloatBtn.style.display = 'none';
 }
 
+// Selected text with furigana written back inline (食（た）べます), the way
+// the rest of the app stores Japanese, instead of the ruby's 食たべます.
+function qsSelectionText(range){
+  const frag = range.cloneContents();
+  frag.querySelectorAll('rt').forEach(rt => rt.replaceWith('（' + rt.textContent + '）'));
+  frag.querySelectorAll('rp').forEach(rp => rp.remove());
+  return frag.textContent;
+}
+
 // The answer area holding the whole selection, or null.
 function qsAreaForRange(range){
   let node = range.commonAncestorContainer;
@@ -60,8 +69,8 @@ function qsUpdate(){
     if(!qsPressing) qsHideFloat();
     return;
   }
-  const text = cleanSelection(sel.toString());
   const range = sel.getRangeAt(0);
+  const text = cleanSelection(qsSelectionText(range));
   const area = text ? qsAreaForRange(range) : null;
   if(!area){
     if(!qsPressing) qsHideFloat();

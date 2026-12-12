@@ -84,6 +84,9 @@ function defaultProgress(){
     cards: [],              // flashcards you made (see cards.js)
     notesMigrated: false,   // true once the old notes have been copied into cards
     travelPrefs: {situations:['eat'], levels:[5,4]}, // travel phrases: what a round draws from
+    prefs: {furigana:'show'}, // display settings: furigana 'show' | 'known' | 'hide'
+    examPlan: null,         // {level: 5|4, date: 'YYYY-MM-DD'} the exam the learner is aiming for
+    mockResults: [],        // finished mock exams (see exam.js)
     streak: 0,
     lastCompletedDate: null,
     totalStamps: 0,
@@ -117,6 +120,9 @@ async function loadProgress(){
   if(!PROGRESS.capstoneStatus[1]) PROGRESS.capstoneStatus[1] = 'locked';
   if(!PROGRESS.reviewCapstoneStatus) PROGRESS.reviewCapstoneStatus = {};
   if(!PROGRESS.travelPrefs) PROGRESS.travelPrefs = {situations:['eat'], levels:[5,4]};
+  if(!PROGRESS.prefs || typeof PROGRESS.prefs !== 'object') PROGRESS.prefs = {furigana:'show'};
+  if(!PROGRESS.prefs.furigana) PROGRESS.prefs.furigana = 'show';
+  if(!Array.isArray(PROGRESS.mockResults)) PROGRESS.mockResults = [];
   if(!PROGRESS.capstoneRequeue) PROGRESS.capstoneRequeue = [];
   if(!PROGRESS.dailyLog) PROGRESS.dailyLog = {};
   if(!Array.isArray(PROGRESS.history)) PROGRESS.history = [];
@@ -320,7 +326,11 @@ const GENERATED_POOL_BY_LESSON = {};
 const GENERATED_INDEX = {};
 LESSONS.forEach(l=>{
   const items = buildGeneratedPool(l.n);
-  GENERATED_POOL_BY_LESSON[l.n] = items;
+  // "Which grammar point does this sentence use?" (pattern_recognize) gave
+  // itself away: the pattern name usually repeats a word in the sentence.
+  // It stays in the index so saved sessions and History still resolve it,
+  // but no new session or round draws it.
+  GENERATED_POOL_BY_LESSON[l.n] = items.filter(it => it.kind !== 'pattern_recognize');
   items.forEach(it=> GENERATED_INDEX[it.qid] = it);
 });
 

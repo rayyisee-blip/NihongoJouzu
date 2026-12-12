@@ -648,5 +648,655 @@
    "note": "Causative te-form + ください = 'please let/make me do...', a common polite request pattern.",
    "type": "structure"
   }
+ ],
+ [
+  {
+   "prompt": "どうしたんですか。……頭（あたま）が 痛（いた）い ___。",
+   "type": "grammar",
+   "note": "〜んです gives the reason or the situation in answer to どうしたんですか.",
+   "answer": "んです"
+  },
+  {
+   "prompt": "Choose the polite request: \"Could you teach me how to use this?\"",
+   "type": "grammar",
+   "note": "て-form + いただけませんか = could you please... (very polite).",
+   "answer": "使（つか）い方（かた）を 教（おし）えて いただけませんか。"
+  },
+  {
+   "prompt": "な-adjective + んです: \"It's quiet, you see.\"",
+   "type": "structure",
+   "note": "Nouns and な-adjectives take な before んです: 静かなんです、学生なんです.",
+   "answer": "静（しず）かなんです。"
+  },
+  {
+   "prompt": "「遅刻（ちこく）します」means:",
+   "type": "vocab",
+   "note": "遅刻する = to be late (for school or work).",
+   "answer": "to be late"
+  }
+ ],
+ [
+  {
+   "prompt": "Potential form of 泳（およ）ぐ:",
+   "type": "grammar",
+   "note": "Group 1: change the final -u to -e and add る: 泳ぐ → 泳げる.",
+   "answer": "泳（およ）げる"
+  },
+  {
+   "prompt": "ここから 海（うみ）___ 見（み）えます。",
+   "type": "grammar",
+   "note": "見える and potential verbs take が for the thing seen or done.",
+   "answer": "が"
+  },
+  {
+   "prompt": "\"I can only eat a little.\"",
+   "type": "structure",
+   "note": "しか always takes a negative verb.",
+   "answer": "少（すこ）ししか 食（た）べられません。"
+  },
+  {
+   "prompt": "Potential form of 来（く）る:",
+   "type": "vocab",
+   "note": "来る → 来られる (こられる). Casual speech often drops ら: 来れる.",
+   "answer": "来（こ）られる"
+  }
+ ],
+ [
+  {
+   "prompt": "テレビを 見（み）___ ご飯（はん）を 食（た）べます。",
+   "type": "grammar",
+   "note": "ます-stem + ながら: two actions at the same time.",
+   "answer": "ながら"
+  },
+  {
+   "prompt": "この 部屋（へや）は 広（ひろ）い___、 明（あか）るい___、 気（き）に 入（い）って います。",
+   "type": "grammar",
+   "note": "〜し、〜し lists several reasons.",
+   "answer": "し / し"
+  },
+  {
+   "prompt": "Which sentence describes a habit?",
+   "type": "structure",
+   "note": "毎晩 + 〜ています = a regular habit.",
+   "answer": "毎晩（まいばん） 日記（にっき）を 書（か）いて います。"
+  },
+  {
+   "prompt": "「給料（きゅうりょう）」means:",
+   "type": "vocab",
+   "note": "給料 = salary, pay.",
+   "answer": "salary"
+  }
+ ],
+ [
+  {
+   "prompt": "電気（でんき）が ___ います。(The light is on.)",
+   "type": "grammar",
+   "note": "Intransitive つく + ている = the state of being on.",
+   "answer": "ついて"
+  },
+  {
+   "prompt": "財布（さいふ）を なくして ___。(I've lost my wallet — oh no.)",
+   "type": "grammar",
+   "note": "〜てしまいました shows regret.",
+   "answer": "しまいました"
+  },
+  {
+   "prompt": "\"The shop is closed.\"",
+   "type": "structure",
+   "note": "閉まる (intransitive) + ている for the state.",
+   "answer": "店（みせ）が 閉（し）まって います。"
+  },
+  {
+   "prompt": "「割（わ）れます」is used for:",
+   "type": "vocab",
+   "note": "割れる: glass, plates, eggs. 壊れる: machines and things in general.",
+   "answer": "glass or plates breaking"
+  }
+ ],
+ [
+  {
+   "prompt": "入口（いりぐち）に 地図（ちず）が はって ___。",
+   "type": "grammar",
+   "note": "Transitive verb + てある: put there on purpose and still there.",
+   "answer": "あります"
+  },
+  {
+   "prompt": "パーティーの 前（まえ）に 飲（の）み物（もの）を 買（か）って ___。",
+   "type": "grammar",
+   "note": "〜ておく: do in advance.",
+   "answer": "おきます"
+  },
+  {
+   "prompt": "\"The window has been left open (on purpose).\"",
+   "type": "structure",
+   "note": "〜てある uses が and the transitive verb 開ける.",
+   "answer": "窓（まど）が 開（あ）けて あります。"
+  },
+  {
+   "prompt": "「飾（かざ）ります」means:",
+   "type": "vocab",
+   "note": "飾る = to decorate, display.",
+   "answer": "to decorate"
+  }
+ ],
+ [
+  {
+   "prompt": "Volitional form of 待（ま）つ:",
+   "type": "grammar",
+   "note": "Group 1: -u → -ou: 待つ → 待とう.",
+   "answer": "待（ま）とう"
+  },
+  {
+   "prompt": "もう たばこは 吸（す）わない ___ です。",
+   "type": "grammar",
+   "note": "ない-form + つもりです = I intend not to.",
+   "answer": "つもり"
+  },
+  {
+   "prompt": "\"I'm thinking of buying a car.\"",
+   "type": "structure",
+   "note": "Volitional + と思っています.",
+   "answer": "車（くるま）を 買（か）おうと 思（おも）って います。"
+  },
+  {
+   "prompt": "「申（もう）し込（こ）みます」means:",
+   "type": "vocab",
+   "note": "申し込む = to apply, sign up.",
+   "answer": "to apply"
+  }
+ ],
+ [
+  {
+   "prompt": "疲（つか）れて いるなら、 休（やす）んだ ___ いいですよ。",
+   "type": "grammar",
+   "note": "た-form + ほうがいい = you'd better.",
+   "answer": "ほうが"
+  },
+  {
+   "prompt": "Which is the least certain?",
+   "type": "grammar",
+   "note": "かもしれません = maybe; でしょう = probably; きっと = surely.",
+   "answer": "雪（ゆき）が 降（ふ）るかもしれません。"
+  },
+  {
+   "prompt": "\"He is probably busy.\"",
+   "type": "structure",
+   "note": "い-adjective + でしょう directly.",
+   "answer": "彼（かれ）は 忙（いそが）しいでしょう。"
+  },
+  {
+   "prompt": "「曇（くも）ります」means:",
+   "type": "vocab",
+   "note": "曇る = to become cloudy.",
+   "answer": "to cloud over"
+  }
+ ],
+ [
+  {
+   "prompt": "Imperative form of 急（いそ）ぐ:",
+   "type": "grammar",
+   "note": "Group 1: -u → -e: 急ぐ → 急げ.",
+   "answer": "急（いそ）げ"
+  },
+  {
+   "prompt": "Prohibitive (don't!) of 触（さわ）る:",
+   "type": "grammar",
+   "note": "Dictionary form + な = don't.",
+   "answer": "触（さわ）るな"
+  },
+  {
+   "prompt": "\"What does this sign mean?\"",
+   "type": "structure",
+   "note": "どういう意味ですか asks for the meaning.",
+   "answer": "この マークは どういう 意味（いみ）ですか。"
+  },
+  {
+   "prompt": "「立入禁止（たちいりきんし）」means:",
+   "type": "vocab",
+   "note": "立入禁止 = no entry.",
+   "answer": "keep out"
+  }
+ ],
+ [
+  {
+   "prompt": "先生（せんせい）が 言（い）った ___ 書（か）いて ください。",
+   "type": "grammar",
+   "note": "〜とおりに = exactly as.",
+   "answer": "とおりに"
+  },
+  {
+   "prompt": "朝（あさ）ご飯（はん）を 食（た）べ___ 学校（がっこう）へ 来（き）ました。(without eating)",
+   "type": "grammar",
+   "note": "ない-form + で = without doing. (〜ずに means the same but is not one of the N4 textbook forms here.)",
+   "answer": "ないで"
+  },
+  {
+   "prompt": "\"After the meeting, please call me.\"",
+   "type": "structure",
+   "note": "Noun + の + あとで.",
+   "answer": "会議（かいぎ）の あとで、 電話（でんわ）して ください。"
+  },
+  {
+   "prompt": "「組（く）み立（た）てます」means:",
+   "type": "vocab",
+   "note": "組み立てる = to put together.",
+   "answer": "to assemble"
+  }
+ ],
+ [
+  {
+   "prompt": "Conditional (ば) form of 高（たか）い:",
+   "type": "grammar",
+   "note": "い-adjective: drop い, add ければ.",
+   "answer": "高（たか）ければ"
+  },
+  {
+   "prompt": "日本語（にほんご）の 本（ほん）を 探（さが）して います。……日本語（にほんご）の 本（ほん）___、 3階（かい）に ありますよ。",
+   "type": "grammar",
+   "note": "Noun + なら picks up the other person's topic.",
+   "answer": "なら"
+  },
+  {
+   "prompt": "\"If you don't understand, please ask.\"",
+   "type": "structure",
+   "note": "ない → なければ.",
+   "answer": "わからなければ、 聞（き）いて ください。"
+  },
+  {
+   "prompt": "「困（こま）ります」means:",
+   "type": "vocab",
+   "note": "困る = to be troubled, at a loss.",
+   "answer": "to be in trouble"
+  }
+ ],
+ [
+  {
+   "prompt": "風邪（かぜ）を ひかない ___、 毎日（まいにち） 運動（うんどう）して います。",
+   "type": "grammar",
+   "note": "ない-form + ように = so as not to.",
+   "answer": "ように"
+  },
+  {
+   "prompt": "日本（にほん）に 来（き）て、 納豆（なっとう）が 食（た）べられる ___ なりました。",
+   "type": "grammar",
+   "note": "Potential + ようになる = came to be able to.",
+   "answer": "ように"
+  },
+  {
+   "prompt": "\"I make a point of going to bed before 11.\"",
+   "type": "structure",
+   "note": "〜ようにしている: a deliberate habit.",
+   "answer": "11時（じ）までに 寝（ね）るように して います。"
+  },
+  {
+   "prompt": "「貯金（ちょきん）します」means:",
+   "type": "vocab",
+   "note": "貯金する = to save money.",
+   "answer": "to save money"
+  }
+ ],
+ [
+  {
+   "prompt": "Passive of 呼（よ）ぶ:",
+   "type": "grammar",
+   "note": "Group 1: -u → -areru: 呼ぶ → 呼ばれる.",
+   "answer": "呼（よ）ばれる"
+  },
+  {
+   "prompt": "私（わたし）は 母（はは）___ しかられました。",
+   "type": "grammar",
+   "note": "In the passive, the doer takes に.",
+   "answer": "に"
+  },
+  {
+   "prompt": "\"My bag was stolen on the train.\"",
+   "type": "structure",
+   "note": "Suffering passive: (I) had my bag stolen — かばんを.",
+   "answer": "電車（でんしゃ）で かばんを 盗（ぬす）まれました。"
+  },
+  {
+   "prompt": "「誘（さそ）います」means:",
+   "type": "vocab",
+   "note": "誘う = to invite (someone to do something).",
+   "answer": "to invite"
+  }
+ ],
+ [
+  {
+   "prompt": "字（じ）を 書（か）く___ 苦手（にがて）です。",
+   "type": "grammar",
+   "note": "〜のが 苦手 / 好き / 上手.",
+   "answer": "のが"
+  },
+  {
+   "prompt": "かぎを かける___ 忘（わす）れました。",
+   "type": "grammar",
+   "note": "忘れる takes を: 〜のを忘れる = forget to.",
+   "answer": "のを"
+  },
+  {
+   "prompt": "\"Waking up early is hard.\"",
+   "type": "structure",
+   "note": "〜のは + adjective.",
+   "answer": "早（はや）く 起（お）きるのは 大変（たいへん）です。"
+  },
+  {
+   "prompt": "「片（かた）づけます」means:",
+   "type": "vocab",
+   "note": "片づける = to tidy up, put in order.",
+   "answer": "to tidy up"
+  }
+ ],
+ [
+  {
+   "prompt": "試験（しけん）に 合格（ごうかく）___、 うれしいです。",
+   "type": "grammar",
+   "note": "て-form for the cause of a feeling.",
+   "answer": "して"
+  },
+  {
+   "prompt": "Which sounds the most polite as an excuse?",
+   "type": "grammar",
+   "note": "ので is softer than から; て can't lead into a request.",
+   "answer": "熱（ねつ）が あるので、 早退（そうたい）しても いいですか。"
+  },
+  {
+   "prompt": "\"The train stopped because of the accident.\"",
+   "type": "structure",
+   "note": "Noun + で for a cause (accident, earthquake, illness).",
+   "answer": "事故（じこ）で 電車（でんしゃ）が 止（と）まりました。"
+  },
+  {
+   "prompt": "「がっかりします」means:",
+   "type": "vocab",
+   "note": "がっかりする = to feel let down.",
+   "answer": "to be disappointed"
+  }
+ ],
+ [
+  {
+   "prompt": "明日（あした） 晴（は）れる ___ わかりません。",
+   "type": "grammar",
+   "note": "A yes/no question inside a sentence: 〜かどうか.",
+   "answer": "かどうか"
+  },
+  {
+   "prompt": "この 靴（くつ）、 はいて ___ いいですか。",
+   "type": "grammar",
+   "note": "〜てみる = try doing.",
+   "answer": "みても"
+  },
+  {
+   "prompt": "\"I don't know where he lives.\"",
+   "type": "structure",
+   "note": "With a question word, use か (not かどうか).",
+   "answer": "彼（かれ）が どこに 住（す）んで いるか 知（し）りません。"
+  },
+  {
+   "prompt": "「確（たし）かめます」means:",
+   "type": "vocab",
+   "note": "確かめる = to check, confirm.",
+   "answer": "to make sure"
+  }
+ ],
+ [
+  {
+   "prompt": "社長（しゃちょう）が 私（わたし）に 本（ほん）を ___。",
+   "type": "grammar",
+   "note": "Someone higher gives to me: くださる.",
+   "answer": "くださいました"
+  },
+  {
+   "prompt": "花（はな）に 水（みず）を ___。",
+   "type": "grammar",
+   "note": "Giving to a plant or animal: やる.",
+   "answer": "やります"
+  },
+  {
+   "prompt": "\"My teacher kindly lent me an umbrella.\" (I received the favour)",
+   "type": "structure",
+   "note": "〜ていただく: the giver takes に.",
+   "answer": "先生（せんせい）に 傘（かさ）を 貸（か）して いただきました。"
+  },
+  {
+   "prompt": "「お見舞（みま）い」is:",
+   "type": "vocab",
+   "note": "お見舞い: visiting or a gift for someone sick.",
+   "answer": "a visit or gift to someone who is ill"
+  }
+ ],
+ [
+  {
+   "prompt": "留学（りゅうがく）する ___、 アルバイトを して います。",
+   "type": "grammar",
+   "note": "Deliberate goal → ために.",
+   "answer": "ために"
+  },
+  {
+   "prompt": "この 鍋（なべ）は お湯（ゆ）を 沸（わ）かす ___ 使（つか）います。",
+   "type": "grammar",
+   "note": "〜のに使う = used for.",
+   "answer": "のに"
+  },
+  {
+   "prompt": "\"For the sake of peace\"",
+   "type": "structure",
+   "note": "Noun + の + ために.",
+   "answer": "平和（へいわ）の ために"
+  },
+  {
+   "prompt": "「混（ま）ぜます」means:",
+   "type": "vocab",
+   "note": "混ぜる = to mix, stir.",
+   "answer": "to mix"
+  }
+ ],
+ [
+  {
+   "prompt": "ひもが 切（き）れ___です。(The string looks about to snap.)",
+   "type": "grammar",
+   "note": "ます-stem + そうです = about to.",
+   "answer": "そう"
+  },
+  {
+   "prompt": "「いい」+ そうです:",
+   "type": "grammar",
+   "note": "いい → よさそう (irregular). いいそうです means 'I hear it's good'.",
+   "answer": "よさそうです"
+  },
+  {
+   "prompt": "\"I'll go and post this letter (and come back).\"",
+   "type": "structure",
+   "note": "〜てくる: go, do, come back.",
+   "answer": "この 手紙（てがみ）を 出（だ）して きます。"
+  },
+  {
+   "prompt": "「減（へ）ります」means:",
+   "type": "vocab",
+   "note": "減る = to go down in number or amount.",
+   "answer": "to decrease"
+  }
+ ],
+ [
+  {
+   "prompt": "ゆうべは 食（た）べ___、 お腹（なか）が 痛（いた）いです。",
+   "type": "grammar",
+   "note": "ます-stem + すぎる = too much.",
+   "answer": "すぎて"
+  },
+  {
+   "prompt": "この 薬（くすり）は 苦（にが）くて、 飲（の）み___です。",
+   "type": "grammar",
+   "note": "〜にくい = hard to do.",
+   "answer": "にくい"
+  },
+  {
+   "prompt": "\"Please make it a little shorter.\" (hair)",
+   "type": "structure",
+   "note": "い-adj → く + する: make it ...",
+   "answer": "少（すこ）し 短（みじか）く して ください。"
+  },
+  {
+   "prompt": "「濃（こ）い」coffee is:",
+   "type": "vocab",
+   "note": "濃い = thick, strong, dark. Opposite: 薄い.",
+   "answer": "strong"
+  }
+ ],
+ [
+  {
+   "prompt": "領収書（りょうしゅうしょ）が 必要（ひつよう）な ___、 言（い）って ください。",
+   "type": "grammar",
+   "note": "〜場合は = in case, if.",
+   "answer": "場合（ばあい）は"
+  },
+  {
+   "prompt": "たくさん 練習（れんしゅう）した ___、 負（ま）けて しまいました。",
+   "type": "grammar",
+   "note": "のに = even though (disappointment).",
+   "answer": "のに"
+  },
+  {
+   "prompt": "\"In case of an earthquake\"",
+   "type": "structure",
+   "note": "Noun + の + 場合は.",
+   "answer": "地震（じしん）の 場合（ばあい）は"
+  },
+  {
+   "prompt": "「非常口（ひじょうぐち）」is:",
+   "type": "vocab",
+   "note": "非常口 = emergency exit.",
+   "answer": "emergency exit"
+  }
+ ],
+ [
+  {
+   "prompt": "今（いま） 出（で）かける ___ です。(just about to leave)",
+   "type": "grammar",
+   "note": "Dictionary form + ところ = about to.",
+   "answer": "ところ"
+  },
+  {
+   "prompt": "日本（にほん）に 来（き）た ___ なので、 まだ 日本語（にほんご）が 下手（へた）です。",
+   "type": "grammar",
+   "note": "た-form + ばかり = only recently.",
+   "answer": "ばかり"
+  },
+  {
+   "prompt": "\"He should know (I'd expect).\"",
+   "type": "structure",
+   "note": "はずです: a reasoned expectation.",
+   "answer": "彼（かれ）は 知（し）って いる はずです。"
+  },
+  {
+   "prompt": "「たった今（いま）」means:",
+   "type": "vocab",
+   "note": "たった今 = just this moment.",
+   "answer": "just now"
+  }
+ ],
+ [
+  {
+   "prompt": "ニュースに よると、 台風（たいふう）が 来（く）る___。",
+   "type": "grammar",
+   "note": "With によると (information from a source), そうです is the standard pairing.",
+   "answer": "そうです"
+  },
+  {
+   "prompt": "Which means 'I hear it's delicious'?",
+   "type": "grammar",
+   "note": "Plain form + そうです = hearsay. おいしそう = looks delicious.",
+   "answer": "おいしいそうです"
+  },
+  {
+   "prompt": "\"It seems the shop is closed.\" (from the dark windows)",
+   "type": "structure",
+   "note": "Noun + の + ようです.",
+   "answer": "店（みせ）は 休（やす）みの ようです。"
+  },
+  {
+   "prompt": "「におい」is:",
+   "type": "vocab",
+   "note": "におい = smell.",
+   "answer": "a smell"
+  }
+ ],
+ [
+  {
+   "prompt": "Causative of 読（よ）む:",
+   "type": "grammar",
+   "note": "Group 1: -u → -aseru: 読む → 読ませる.",
+   "answer": "読（よ）ませる"
+  },
+  {
+   "prompt": "先生（せんせい）は 学生（がくせい）___ 作文（さくぶん）を 書（か）かせました。",
+   "type": "grammar",
+   "note": "With an object (作文を), the person made to act takes に.",
+   "answer": "に"
+  },
+  {
+   "prompt": "\"Could you let me use the phone?\"",
+   "type": "structure",
+   "note": "Causative て + いただけませんか.",
+   "answer": "電話（でんわ）を 使（つか）わせて いただけませんか。"
+  },
+  {
+   "prompt": "「早退（そうたい）します」means:",
+   "type": "vocab",
+   "note": "早退する = to leave early.",
+   "answer": "to leave (work or school) early"
+  }
+ ],
+ [
+  {
+   "prompt": "Honorific of 食（た）べる:",
+   "type": "grammar",
+   "note": "召し上がる (respectful). いただく is humble.",
+   "answer": "召（め）し上（あ）がる"
+  },
+  {
+   "prompt": "先生（せんせい）が そう ___。",
+   "type": "grammar",
+   "note": "おっしゃる = respectful 'say'.",
+   "answer": "おっしゃいました"
+  },
+  {
+   "prompt": "Respectful form of 読（よ）みます using お〜になります:",
+   "type": "structure",
+   "note": "お + ます-stem + になる raises the other person. お〜する is humble.",
+   "answer": "お読（よ）みに なります"
+  },
+  {
+   "prompt": "「ご存（ぞん）じですか」asks:",
+   "type": "vocab",
+   "note": "ご存じ = respectful 'know'.",
+   "answer": "Do you know?"
+  }
+ ],
+ [
+  {
+   "prompt": "Humble form of 言（い）う:",
+   "type": "grammar",
+   "note": "申す = humble 'say'; おっしゃる is respectful.",
+   "answer": "申（もう）す"
+  },
+  {
+   "prompt": "私（わたし）が 駅（えき）まで お送（おく）り ___。",
+   "type": "grammar",
+   "note": "お + ます-stem + する = humble offer.",
+   "answer": "します"
+  },
+  {
+   "prompt": "On the phone: \"This is Tanaka from ABC.\"",
+   "type": "structure",
+   "note": "Introduce yourself humbly: 〜と申します. Never add さん to your own name.",
+   "answer": "ABCの 田中（たなか）と 申（もう）します。"
+  },
+  {
+   "prompt": "「拝見（はいけん）します」means:",
+   "type": "vocab",
+   "note": "拝見する = humble 'see'.",
+   "answer": "to see, look at (humble)"
+  }
  ]
 ]

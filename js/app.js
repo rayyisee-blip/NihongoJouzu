@@ -7,18 +7,7 @@ function lessonFullySeen(lessonNum){
   return staticIds.every(qid => PROGRESS.seen[qid] && PROGRESS.seen[qid].count>0);
 }
 function qByQid(qid){
-  if(qid.indexOf('gen-') === 0){
-    return resolveGeneratedQuestion(GENERATED_INDEX[qid]);
-  }
-  if(qid.indexOf('type-') === 0){
-    return resolveTypedSentence(qid);
-  }
-  if(qid.indexOf('conjs-') === 0){
-    return resolveConjSentence(qid);
-  }
-  const [lessonNum, idx] = qid.split("-").map(Number);
-  const l = LESSONS.find(x=>x.n===lessonNum);
-  return {...l.q[idx], lesson:lessonNum, qid};
+  return qByQidPure(qid);   // questions.js
 }
 
 // Builds an on-demand practice round for the current lesson, with no daily limit.
@@ -63,7 +52,7 @@ function completeCapstone(lessonNum){
   if(REVIEW_CAPSTONES.some(rc=>rc.block===lessonNum) && !PROGRESS.reviewCapstoneStatus[lessonNum]){
     PROGRESS.reviewCapstoneStatus[lessonNum] = 'available';
   }
-  if(lessonNum === PROGRESS.currentLesson && lessonNum < 25){
+  if(lessonNum === PROGRESS.currentLesson && lessonNum < LAST_LESSON){
     PROGRESS.currentLesson = lessonNum + 1;
     if(!PROGRESS.capstoneStatus[lessonNum+1]) PROGRESS.capstoneStatus[lessonNum+1] = 'locked';
   }
@@ -84,26 +73,48 @@ let capstoneState = null; // {mode:'lesson'|'review'|'requeue', lessonNum, idx, 
 
 const main = document.getElementById('main');
 
+// Tabs sit in groups (Learn, Practice, Review, Test); the second row shows
+// the active group's tabs. A group button reopens the tab last used in it.
+const lastTabInGroup = {};
+function tabGroupOf(tab){
+  const b = document.querySelector(`nav.tabs button[data-tab="${tab}"]`);
+  return b ? b.dataset.group : 'today';
+}
+function syncTabNav(tab){
+  const group = tabGroupOf(tab);
+  lastTabInGroup[group] = tab;
+  const nav = document.querySelector('nav.tabs');
+  if(nav) nav.dataset.group = group;
+  document.querySelectorAll('nav.tabs button').forEach(b=> b.classList.toggle('active', b.dataset.tab===tab));
+  document.querySelectorAll('nav.tabgroups button').forEach(b=> b.classList.toggle('active', b.dataset.group===group));
+}
 function setTab(tab){
   activeTab = tab;
-  document.querySelectorAll('nav.tabs button').forEach(b=>{
-    b.classList.toggle('active', b.dataset.tab===tab);
-  });
+  syncTabNav(tab);
   quizState = null;
   capstoneState = null;
   cardStudy = null;
   cardEditId = null;
   if(tab !== 'reading') stopReadingAudio();
   if(tab !== 'travel') stopTravelAudio();
+  stopListeningAudio();
   render();
 }
 document.querySelectorAll('nav.tabs button').forEach(b=>{
   b.addEventListener('click', ()=> setTab(b.dataset.tab));
 });
+document.querySelectorAll('nav.tabgroups button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    const g = b.dataset.group;
+    const first = document.querySelector(`nav.tabs button[data-group="${g}"]`);
+    setTab(lastTabInGroup[g] || (first ? first.dataset.tab : 'today'));
+  });
+});
 
 function render(){
   document.getElementById('streakNum').textContent = PROGRESS.streak;
   updateSaveStatusUI();
+  applyFuriganaClass();
   if(activeTab==='today') renderToday();
   else if(activeTab==='lessons') renderLessons();
   else if(activeTab==='grammar') renderGrammar();
@@ -113,6 +124,10 @@ function render(){
   else if(activeTab==='travel') renderTravel();
   else if(activeTab==='history') renderHistory();
   else if(activeTab==='flashcards') renderFlashcards();
+  else if(activeTab==='kanji') renderKanji();
+  else if(activeTab==='vocab') renderVocab();
+  else if(activeTab==='listening') renderListening();
+  else if(activeTab==='exam') renderExam();
 }
 
 function renderToday(){
@@ -211,7 +226,7 @@ function renderToday(){
     ${ (PROGRESS.currentLesson>1 || Object.values(PROGRESS.capstoneStatus).some(s=>s==='done')) ? `
     <div class="card"><div class="card-inner">
       <div class="section-title" style="font-size:16px;">Progress</div>
-      <p class="muted">Lessons completed: ${Object.values(PROGRESS.capstoneStatus).filter(s=>s==='done').length} / 25 &middot; Currently on Lesson ${PROGRESS.currentLesson}</p>
+      <p class="muted">Lessons completed: ${Object.values(PROGRESS.capstoneStatus).filter(s=>s==='done').length} / ${LAST_LESSON} &middot; Currently on Lesson ${PROGRESS.currentLesson}</p>
     </div></div>` : ''}
   `;
 
@@ -265,6 +280,7 @@ function renderQuizQuestion(){
     }
     checkLessonUnlocks();
     saveProgress();
+    const quizRound = quizState.round || null;
     quizState = null;
     if(isDaily){
       document.getElementById('streakNum').textContent = PROGRESS.streak;
@@ -275,12 +291,21 @@ function renderQuizQuestion(){
       renderConjRoundDone(roundAnswers, qids, roundSeg);
       return;
     }
+    if(quizRound){
+      renderRoundDone(roundAnswers, qids, quizRound);
+      return;
+    }
     render();
     return;
   }
   const qid = quizSeq()[quizState.idx];
   const q = qByQid(qid);
-  if(itemType(qid) !== 'mc'){
+  const custom = quizRendererFor(qid);
+  if(custom){
+    custom(qid, q);
+    return;
+  }
+  if(itemType(qid) === 'typed' || itemType(qid) === 'conj'){
     renderSentenceChoiceQuestion(qid, q);
     return;
   }
@@ -298,6 +323,7 @@ function renderQuizQuestion(){
   q.choices.forEach((choiceText, i)=>{
     const btn = document.createElement('button');
     btn.className = 'choice';
+    if(q.lang) btn.lang = q.lang;
     btn.textContent = choiceText;
     btn.addEventListener('click', ()=> selectAnswer(qid, q, i));
     wrap.appendChild(btn);
@@ -314,6 +340,8 @@ function nextBarHtml(){
 }
 function showNextBar(qid){
   document.getElementById('nextBar').style.display = 'flex';
+  // A mock is a test: no second tries.
+  if(quizState.mode === 'mock') document.getElementById('tryAgainBtn').style.display = 'none';
   document.getElementById('nextBtn').onclick = ()=>{
     quizState.idx += 1;
     renderQuizQuestion();
@@ -355,7 +383,9 @@ function selectAnswer(qid, q, pickedIdx){
 // Meta line shared by every question screen.
 function quizMetaLine(q){
   const label = quizState.mode==='daily' ? 'Today’s Quiz' : quizState.mode==='conjugation' ? 'Conjugation Drill' : 'Practice Round';
-  return `${q.kind==='conj' ? 'Conjugation Drill' : 'Lesson '+q.lesson} &middot; ${q.type==='typed' ? 'multiple choice' : q.type} &middot; ${label} &middot; Question ${quizState.idx+1} of ${quizSeq().length}${q.qid in quizState.answers ? ' &middot; Try again' : ''}`;
+  if(quizState.round) return `${quizState.round.metaFor ? quizState.round.metaFor(q) : (q.metaLabel || quizState.round.label)} &middot; Question ${quizState.idx+1} of ${quizSeq().length}${q.qid in quizState.answers ? ' &middot; Try again' : ''}`;
+  const label2 = label;
+  return `${q.metaLabel ? q.metaLabel : q.kind==='conj' ? 'Conjugation Drill' : 'Lesson '+q.lesson}${q.metaLabel ? '' : ` &middot; ${q.type==='typed' ? 'multiple choice' : q.type}`} &middot; ${label2} &middot; Question ${quizState.idx+1} of ${quizSeq().length}${q.qid in quizState.answers ? ' &middot; Try again' : ''}`;
 }
 
 // Verb and form key behind a conjs-<verbIdx>-<formKey>-<frameIdx> id.
@@ -392,6 +422,7 @@ function renderSentenceChoiceQuestion(qid, q){
     btn.className = 'choice';
     btn.lang = 'ja';
     btn.textContent = opt.text;
+    btn.dataset.text = opt.text;   // textContent changes once furigana becomes ruby
     btn.addEventListener('click', ()=> pickSentenceChoice(qid, q, opt));
     wrap.appendChild(btn);
   });
@@ -414,8 +445,8 @@ function pickSentenceChoice(qid, q, opt){
   const correct = picked === q.model;
   Array.from(document.getElementById('choicesWrap').children).forEach(btn=>{
     btn.disabled = true;
-    if(btn.textContent === q.model) btn.classList.add('correct');
-    else if(btn.textContent === picked) btn.classList.add('incorrect');
+    if(btn.dataset.text === q.model) btn.classList.add('correct');
+    else if(btn.dataset.text === picked) btn.classList.add('incorrect');
   });
 
   recordResult(qid, correct);
@@ -459,7 +490,7 @@ function missedListHtml(answers, qids){
   const missed = qids.filter(qid => !(answers[qid] && answers[qid].correct));
   return missed.map(qid=>{
     const q = qByQid(qid);
-    const prompt = q.type === 'typed' ? q.promptEn : q.prompt;
+    const prompt = q.type === 'typed' ? q.promptEn : (q.promptText || q.prompt);
     const answer = q.type === 'typed' ? q.model : q.choices[q.a];
     return `<li><div class="missed-prompt">${escapeHtml(prompt)}</div><div class="missed-answer">${escapeHtml(answer)}</div></li>`;
   }).join('');
@@ -659,7 +690,8 @@ function renderLessons(){
     `;
   });
   main.innerHTML = `<div class="card"><div class="card-inner">
-    <div class="section-title">25 Lessons</div>
+    <div class="section-title">${LAST_LESSON} Lessons</div>
+    <p class="muted">Lessons 1&ndash;25 cover JLPT N5 (Minna no Nihongo I); 26&ndash;50 cover N4 (Minna no Nihongo II).</p>
     <p class="muted">Tap an unlocked lesson to review its capstone.</p>
     ${rows}
   </div></div>`;
@@ -670,7 +702,7 @@ function renderLessons(){
       const status = PROGRESS.capstoneStatus[n];
       if(status==='available' || status==='done'){
         activeTab = 'today';
-        document.querySelectorAll('nav.tabs button').forEach(b=> b.classList.toggle('active', b.dataset.tab==='today'));
+        syncTabNav('today');
         startLessonCapstone(n);
       }
     });
@@ -727,7 +759,7 @@ function renderGrammar(){
 
     <div class="card"><div class="card-inner">
       <div class="section-title">Particle Reference</div>
-      <p class="muted">Tap a particle to see how it's used, with example sentences. Covers Minna no Nihongo I (Lessons 1&ndash;25) plus standard JLPT N4 particles.</p>
+      <p class="muted">Tap a particle to see how it's used, with example sentences. Covers the particles of JLPT N5 and N4.</p>
       <div class="particle-list">${particleRows}</div>
     </div></div>
   `;
@@ -950,8 +982,8 @@ function renderTextbook(){
 
   main.innerHTML = `
     <div class="card"><div class="card-inner">
-      <div class="section-title">N5 Textbook</div>
-      <p class="muted">A full vocabulary and grammar reference for all 25 lessons of Minna no Nihongo I, covering JLPT N5 (and into N4). Tap a lesson to open it.</p>
+      <div class="section-title">Textbook</div>
+      <p class="muted">Vocabulary and grammar for all ${LAST_LESSON} lessons: 1&ndash;25 follow Minna no Nihongo I (JLPT N5), 26&ndash;50 follow Minna no Nihongo II (JLPT N4). Tap a lesson to open it.</p>
     </div></div>
     <div class="card"><div class="card-inner">
       <div class="tb-lesson-list">${rows}</div>
@@ -992,6 +1024,7 @@ function stopReadingAudio(){
 }
 
 function renderReading(){
+  if(quizState){ renderQuizQuestion(); return; }
   const cards = READING.map(p => {
     const revealed = revealedReading.has(p.id);
     const isThis = readingPlaybackId === p.id;
@@ -1020,10 +1053,12 @@ function renderReading(){
   main.innerHTML = `
     <div class="card"><div class="card-inner">
       <div class="section-title">Reading</div>
-      <p class="muted">Short N5-level passages built from vocabulary and grammar you've already met in the N5 Textbook. Read first, then reveal the translation to check yourself &mdash; or tap Listen to hear it read aloud.</p>
+      <p class="muted">Short N5-level passages built from vocabulary and grammar you've already met in the Textbook. Read first, then reveal the translation to check yourself &mdash; or tap Listen to hear it read aloud.</p>
     </div></div>
+    ${readingQuizCardHtml()}
     ${cards}
   `;
+  bindReadingQuiz();
 
   document.querySelectorAll('.reading-toggle').forEach(btn=>{
     btn.addEventListener('click', ()=>{
@@ -1069,7 +1104,7 @@ function renderReading(){
    HISTORY — the questions answered over the past 7 days, grouped by
    day (see history.js). Backup & Restore also lives here.
    ============================================================ */
-const HISTORY_MODE_LABELS = { daily:'Daily session', practice:'Practice round', conjugation:'Conjugation drill' };
+const HISTORY_MODE_LABELS = { daily:'Daily session', practice:'Practice round', conjugation:'Conjugation drill', kanji:'Kanji drill', vocab:'Vocabulary', listening:'Listening', jlpt:'JLPT practice', mock:'Mock exam' };
 
 // The question behind a logged qid, or null if it no longer resolves
 // (content that was removed or renamed since it was answered).
@@ -1087,7 +1122,7 @@ function historyDayLabel(date, today){
 function historyItemHtml(e){
   const q = historyQuestion(e.qid);
   const isTyped = q.type === 'typed';
-  const prompt = isTyped ? q.promptEn : q.prompt;
+  const prompt = isTyped ? q.promptEn : (q.promptText || q.prompt);
   // Conjugation drills show the whole sentence, not just the missing word.
   let answer = isTyped ? q.model : q.choices[q.a];
   if(q.kind === 'conj' && q.frameJp) answer = q.frameJp.replace('___', q.model);
@@ -1541,6 +1576,7 @@ async function bootProgress(){
   render();
   renderAuthBar();
   initQuickSave();
+  initFurigana();
   main.dataset.loaded = 'true';
 }
 
