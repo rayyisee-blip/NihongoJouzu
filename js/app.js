@@ -696,7 +696,7 @@ function renderLessons(){
     `;
   });
   main.innerHTML = `<div class="card"><div class="card-inner">
-    <div class="section-title">${LAST_LESSON} Lessons</div>
+    <div class="section-title">Lesson capstones</div>
     <p class="muted">Lessons 1&ndash;25 cover JLPT N5 (Minna no Nihongo I); 26&ndash;50 cover N4 (Minna no Nihongo II).</p>
     <p class="muted">Tap an unlocked lesson to review its capstone.</p>
     ${rows}

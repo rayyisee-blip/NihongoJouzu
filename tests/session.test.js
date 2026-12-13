@@ -2,7 +2,7 @@ const test=require('node:test'); const assert=require('node:assert/strict'); con
 test('lesson 1 composition', () => {
   const ids = app.run(`buildSessionIds(1)`);
   assert.equal(new Set(ids).size, ids.length);
-  assert.ok(ids.length <= 10);
+  assert.equal(ids.length, 20);
   assert.equal(ids.filter(id => id.startsWith('conjs-')).length, 0);
   assert.ok(ids.filter(id => id.startsWith('type-')).length >= 4);
   assert.ok(!ids.at(-1).startsWith('type-'));
@@ -10,7 +10,9 @@ test('lesson 1 composition', () => {
 test('lesson 20 caps conjugation at 3', () => {
   for (let i = 0; i < 20; i++) {
     const ids = app.run(`buildSessionIds(20)`);
-    assert.equal(ids.length, 10);
+    assert.equal(ids.length, 20);
+    assert.equal(ids.filter(id => id.startsWith('kread-')).length, 5);
+    assert.equal(ids.filter(id => /^v(jp|en)-/.test(id)).length, 5);
     assert.ok(ids.filter(id => id.startsWith('conjs-')).length <= 3);
     assert.equal(ids.filter(id => id.startsWith('type-')).length, 4);
     assert.equal(app.run(`itemType(${JSON.stringify(ids.at(-1))})`), 'mc');
@@ -23,10 +25,29 @@ test('typed pool excludes slash examples', () => {
 });
 test('ensureTodaysSession migration', () => {
   app.run(`PROGRESS.dailyLog['2026-10-23'] = {qids:['1-0'], answers:{}, completed:false}`);
-  assert.equal(app.run(`ensureTodaysSession(PROGRESS,'2026-10-23',3).v`), 2);
+  assert.equal(app.run(`ensureTodaysSession(PROGRESS,'2026-10-23',3).v`), 3);
   app.run(`PROGRESS.dailyLog['2026-10-22'] = {qids:['1-0'], answers:{}, completed:true}`);
   assert.equal(app.run(`ensureTodaysSession(PROGRESS,'2026-10-22',3).qids.length`), 1);
   assert.equal(app.run(`firstUnansweredIndex({qids:['a','b','c'], answers:{a:{correct:true}}})`), 1);
+});
+test('an unfinished 10-question day keeps its answers and gains kanji and vocab', () => {
+  app.run(`PROGRESS.dailyLog['2026-12-01'] = {v:2, qids:['1-0','1-1'], answers:{'1-0':{correct:true}}, completed:false}`);
+  const set = JSON.parse(app.run(`JSON.stringify(ensureTodaysSession(PROGRESS,'2026-12-01',3))`));
+  assert.equal(set.v, 3);
+  assert.deepEqual(set.qids.slice(0, 2), ['1-0','1-1']);
+  assert.equal(set.qids.length, 12);
+  assert.deepEqual(set.answers, {'1-0':{correct:true}});
+  app.run(`PROGRESS.dailyLog['2026-12-02'] = {v:2, qids:['1-0'], answers:{}, completed:true}`);
+  assert.equal(app.run(`ensureTodaysSession(PROGRESS,'2026-12-02',3).qids.length`), 1);
+});
+test('every kanji and vocab session question resolves with its answer among four choices', () => {
+  for (const n of [1, 25, 50]) {
+    const bad = JSON.parse(app.run(`JSON.stringify(buildSessionIds(${n}).filter(id => /^(kread|vjp|ven)-/.test(id)).filter(id => {
+      const q = qByQidPure(id);
+      return !q || q.choices.length !== 4 || !(q.a >= 0) || new Set(q.choices).size !== 4;
+    }))`));
+    assert.deepEqual(bad, []);
+  }
 });
 test('no adjacent same type at lesson 20', () => {
   for (let i = 0; i < 20; i++) {

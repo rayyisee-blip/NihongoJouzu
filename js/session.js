@@ -1,6 +1,10 @@
-// Daily session builder: a fixed 10-item mix of multiple choice, typed
-// sentences and (from lesson 14) conjugation-in-sentence items.
-const SESSION_SIZE = 10;
+// Daily session builder: a 10-item core mix of multiple choice, typed
+// sentences and (from lesson 14) conjugation-in-sentence items, plus
+// kanji and vocabulary questions on top (20 in all). Every one must be
+// answered for the day to count.
+const SESSION_SIZE = 10;     // the core mix
+const SESSION_KANJI = 5;     // 漢字読み: reading questions on words from the lessons so far
+const SESSION_VOCAB = 5;     // vocabulary: lesson words plus the JLPT list for the level
 const SESSION_TYPED = 4;
 const SESSION_CONJ_MAX = 3;
 const SESSION_JLPT = 2;   // exam-format items: 並べ替え, 表記, 文脈規定, 言い換え, 文法形式
@@ -118,6 +122,8 @@ function withRetry(seq, idx, item, gap){
 }
 
 function itemType(qid){
+  if(qid.indexOf('kread-') === 0) return 'kanji';
+  if(qid.indexOf('vjp-') === 0 || qid.indexOf('ven-') === 0) return 'vocab';
   if(qid.indexOf('type-') === 0) return 'typed';
   if(qid.indexOf('conjs-') === 0) return 'conj';
   if(qid.indexOf('order-') === 0 || qid.indexOf('jlpt-') === 0 || qid.indexOf('kwrite-') === 0) return 'jlpt';
@@ -146,8 +152,25 @@ function interleaveByType(groups){
   return out.reverse();
 }
 
+// Kanji reading questions for words taught in lessons 1..lessonNum, weakest first.
+function kanjiSessionIds(lessonNum, count){
+  if(typeof kanjiReadIdsForLesson !== 'function') return [];
+  const pool = [];
+  for(let n = 1; n <= lessonNum; n++) pool.push(...kanjiReadIdsForLesson(n));
+  return weightedSample([...new Set(pool)], boxWeight, count);
+}
+// Vocabulary questions: words from lessons 1..lessonNum plus the JLPT word
+// list for the learner's level (N5, and N4 too past lesson 25), weakest first.
+function vocabSessionIds(lessonNum, count){
+  if(typeof VOCAB_WORDS === 'undefined') return [];
+  const levels = lessonNum > 25 ? [5, 4] : [5];
+  const words = VOCAB_WORDS.filter(w => w.cat === 'lesson' ? w.lesson <= lessonNum : levels.includes(w.level));
+  return weightedSample(words, vocabWordBoxWeight, count).map(vocabQidFor);
+}
+
 function buildSessionIds(lessonNum){
-  const mcPool = allQuestionsUpTo(lessonNum);
+  // Kanji readings come in their own group, so the core multiple choice leaves them out.
+  const mcPool = allQuestionsUpTo(lessonNum).filter(id => itemType(id) === 'mc');
   const typedPool = typedSentenceIdsUpTo(lessonNum);
   const conjPool = conjSentenceIdsUpTo(lessonNum);
 
@@ -163,15 +186,28 @@ function buildSessionIds(lessonNum){
   jlpt.push(...weightedSample(jlptPool, boxWeight, Math.min(SESSION_JLPT - jlpt.length, jlptPool.length)));
   const mcCount = SESSION_SIZE - conj.length - typed.length - jlpt.length;
   const mc = weightedSample(mcPool, boxWeight, mcCount);
-  return interleaveByType({typed, conj, jlpt, mc});
+  const kanji = kanjiSessionIds(lessonNum, SESSION_KANJI);
+  const vocab = vocabSessionIds(lessonNum, SESSION_VOCAB);
+  return interleaveByType({typed, conj, jlpt, mc, kanji, vocab});
 }
 
-// Today's set. Days saved before this format (no v:2) are rebuilt unless
-// already completed. Does not save; the caller calls saveProgress().
+// Today's set. A completed day is kept as it is. An unfinished v:2 set (the
+// 10-question format) keeps its answers and gets today's kanji and vocabulary
+// questions added at the end; anything older is rebuilt.
+// Does not save; the caller calls saveProgress().
 function ensureTodaysSession(progress, date, lessonNum){
   const existing = progress.dailyLog[date];
-  if(existing && (existing.v === 2 || existing.completed === true)) return existing;
-  progress.dailyLog[date] = { v:2, qids: buildSessionIds(lessonNum), answers:{}, completed:false };
+  if(existing && (existing.v === 3 || existing.completed === true)) return existing;
+  if(existing && existing.v === 2){
+    const extra = interleaveByType({
+      kanji: kanjiSessionIds(lessonNum, SESSION_KANJI),
+      vocab: vocabSessionIds(lessonNum, SESSION_VOCAB)
+    }).filter(id => !existing.qids.includes(id));
+    existing.qids = [...existing.qids, ...extra];
+    existing.v = 3;
+    return existing;
+  }
+  progress.dailyLog[date] = { v:3, qids: buildSessionIds(lessonNum), answers:{}, completed:false };
   return progress.dailyLog[date];
 }
 function firstUnansweredIndex(set){

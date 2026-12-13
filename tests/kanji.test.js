@@ -92,7 +92,7 @@ test('JLPT-format items: authored items well formed, ordering puzzles valid, ses
     assert.ok(J(`orderIsCorrect(orderPuzzle('${id}'), orderPuzzle('${id}').pieces)`), id);
   }
   const sess = J(`buildSessionIds(25)`);
-  assert.equal(sess.length, 10);
+  assert.equal(sess.length, 20);
   assert.ok(sess.filter(id => /^(jlpt|order|kwrite)-/.test(id)).length === 2);
   assert.equal(sess.filter(id => /^jlpt-pt/.test(id)).length, 1, 'one particle question a day');
   assert.equal(J(`buildSessionIds(1)`).filter(id => /^jlpt-pt/.test(id)).length, 1);
