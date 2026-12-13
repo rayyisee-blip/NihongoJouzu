@@ -5,6 +5,9 @@
    (speechSynthesis), a lower pitch for the man and a higher one for
    the woman so the two can be told apart.
    ============================================================ */
+// Bump after re-recording the mp3s (tools/record-listening-audio.js) so
+// browsers fetch the new clips instead of cached ones.
+const LISTEN_AUDIO_VERSION = 2;
 let listenLevel = null;
 let listenPlaying = null;   // {qid} while something is playing
 let listenAudioEl = null;
@@ -62,7 +65,7 @@ function playListening(qid, item){
     speakSegments(listeningSegments(item), done);
   };
   if(item.audio){
-    const a = new Audio(`audio/listening/${item.id}.mp3`);
+    const a = new Audio(`audio/listening/${item.id}.mp3?v=${LISTEN_AUDIO_VERSION}`);
     a.playbackRate = listenRate();
     listenAudioEl = a;
     a.addEventListener('ended', done);
