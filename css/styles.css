@@ -419,6 +419,21 @@
     border:1px solid var(--line);
     color:var(--ink-soft);
   }
+  /* JLPT level: a heading above each level's lessons and a small tag per row. */
+  .level-head{
+    display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px;
+    font-family:var(--font-display); font-weight:700; font-size:18px; color:var(--indigo);
+    margin:26px 0 2px; padding-bottom:8px; border-bottom:2px solid var(--indigo);
+  }
+  .level-head:first-child{margin-top:4px;}
+  .level-head span{font-size:13px; font-weight:400; color:var(--ink-soft);}
+  .level-head.n4{color:var(--vermillion); border-bottom-color:var(--vermillion);}
+  .level-tag{
+    font-family:var(--font-label); font-size:11px; font-weight:700; letter-spacing:.06em;
+    padding:2px 6px; border-radius:var(--radius); flex-shrink:0;
+    color:var(--indigo); background:var(--success-soft);
+  }
+  .level-tag.n4{color:var(--vermillion); background:#F3E1D8;}
   .lesson-status.avail{border-color:var(--indigo); color:var(--indigo);}
   .lesson-status.done{border-color:var(--vermillion); color:var(--vermillion);}
 

@@ -678,6 +678,20 @@ function renderCapstone(){
   }
 }
 
+// The JLPT exam a lesson prepares for: 1–25 (Minna no Nihongo I) are N5,
+// 26–50 (Minna no Nihongo II) are N4.
+function lessonJlptLevel(n){ return n <= N5_LAST_LESSON ? 5 : 4; }
+function lessonLevelTag(n){
+  const lvl = lessonJlptLevel(n);
+  return `<span class="level-tag n${lvl}" title="JLPT N${lvl} exam">N${lvl}</span>`;
+}
+// The heading above each level's first lesson in the Textbook and Capstone lists.
+function lessonLevelHeading(n){
+  if(n === 1) return `<div class="level-head">JLPT N5 exam <span>Lessons 1&ndash;${N5_LAST_LESSON} &middot; Minna no Nihongo I</span></div>`;
+  if(n === N5_LAST_LESSON + 1) return `<div class="level-head n4">JLPT N4 exam <span>Lessons ${N5_LAST_LESSON + 1}&ndash;${LAST_LESSON} &middot; Minna no Nihongo II</span></div>`;
+  return '';
+}
+
 function renderLessons(){
   let rows = '';
   LESSONS.forEach(l=>{
@@ -687,10 +701,11 @@ function renderLessons(){
     else if(status==='available'){ label='Capstone Ready'; cls='avail'; }
     else if(l.n===PROGRESS.currentLesson){ label='In Progress'; cls='avail'; }
     const rowCls = status==='done' ? 'done' : (l.n<=PROGRESS.currentLesson ? 'unlocked' : '');
-    rows += `
+    rows += `${lessonLevelHeading(l.n)}
       <div class="lesson-row ${rowCls}" data-lesson="${l.n}">
         <div class="lesson-num">${String(l.n).padStart(2,'0')}</div>
         <div class="lesson-title"><b>${l.title}</b><span>${l.topic}</span></div>
+        ${lessonLevelTag(l.n)}
         <div class="lesson-status ${cls}">${label}</div>
       </div>
     `;
@@ -969,11 +984,12 @@ function renderTextbook(){
       </div>
     `).join('');
 
-    return `
+    return `${lessonLevelHeading(l.n)}
       <div class="tb-lesson">
         <button class="tb-lesson-head" data-lesson="${l.n}">
           <span class="tb-lesson-num">${String(l.n).padStart(2,'0')}</span>
           <span class="tb-lesson-title-wrap"><b>${lessonMeta.title}</b><span>${lessonMeta.topic}</span></span>
+          ${lessonLevelTag(l.n)}
           <span class="particle-caret">${open ? '\u2212' : '+'}</span>
         </button>
         <div class="tb-lesson-body" style="display:${open?'block':'none'};">
